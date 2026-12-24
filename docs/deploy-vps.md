@@ -16,18 +16,9 @@ keduanya.
 
 ## 1. GitHub
 
-Buat repositori **Private**. Jangan undang klien sebelum pembayaran lunas:
-akses ke repositori sama dengan menyerahkan source code.
-
-Di komputer sendiri, dari folder proyek:
-
-```bash
-git init -b main && git add -A && git commit -m "BarberGo siap deploy"
-```
-
-```bash
-gh repo create barbergo --private --source=. --push
-```
+Repositorinya sudah ada dan **private**: <https://github.com/BimaFdilana/barbergo>.
+Jangan undang klien sebelum pembayaran lunas: akses ke repositori sama dengan
+menyerahkan source code.
 
 `.env`, `vendor/`, `node_modules/`, dan foto unggahan sudah dikecualikan lewat
 `.gitignore`.
@@ -112,7 +103,7 @@ sudo mkdir -p /var/www/barbergo && sudo chown $USER:www-data /var/www/barbergo
 ```
 
 ```bash
-git clone -c core.sshCommand="ssh -i ~/.ssh/barbergo_deploy" git@github.com:NAMA_AKUN/barbergo.git /var/www/barbergo
+git clone -c core.sshCommand="ssh -i ~/.ssh/barbergo_deploy" git@github.com:BimaFdilana/barbergo.git /var/www/barbergo
 ```
 
 ```bash
