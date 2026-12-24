@@ -40,6 +40,10 @@ pilih tunnel VPS → Public Hostname → tambah `barbergo.artitechlabs.com` deng
 service `http://localhost:80`. Catatan DNS dan HTTPS dibuat otomatis, jadi
 langkah 7 dilewati.
 
+Yang terpasang sekarang memakai cara B dengan tunnel di server lain pada jaringan
+yang sama, jadi service-nya `http://10.244.0.12:80`. Kalau alamat server tunnel
+itu berubah dari `10.244.0.1`, sesuaikan `set_real_ip_from` di konfigurasi Nginx.
+
 ---
 
 ## 3. Pasang perangkat lunak (sekali saja)
