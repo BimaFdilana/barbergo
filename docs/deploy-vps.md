@@ -182,10 +182,26 @@ tidak jalan.
 
 ## 9. Memperbarui
 
-Di komputer sendiri: `git add -A && git commit -m "…" && git push`. Di VPS:
+VPS yang sekarang tidak menyimpan akses GitHub: kodenya dikirim langsung dari
+laptop lewat remote `vps`. Setelah commit, jalankan di laptop:
+
+```bash
+git push origin main && git push vps main
+```
+
+Lalu di VPS:
 
 ```bash
 cd /var/www/barbergo && bash deploy/perbarui.sh
+```
+
+Kalau VPS meng-clone dari GitHub (langkah 5), cukup `git push`; skripnya menarik
+sendiri kode terbaru.
+
+Sandi akun demo tersimpan di VPS:
+
+```bash
+grep SANDI_DEMO /var/www/barbergo/.env
 ```
 
 Cadangkan database sebelum pembaruan yang membawa migrasi:
@@ -193,6 +209,19 @@ Cadangkan database sebelum pembaruan yang membawa migrasi:
 ```bash
 mysqldump --no-tablespaces -u barbergo -p barbergo | gzip > ~/barbergo-$(date +%F).sql.gz
 ```
+
+---
+
+## VPS kecil atau disk lambat
+
+VPS yang sekarang: RAM 779 MB, disk ±250 ms per tulis permanen. Yang ditambahkan:
+
+- swap 2 GB di `/swapfile`;
+- `/etc/mysql/mysql.conf.d/zz-hemat.cnf`: buffer 96 MB, tanpa binlog, dan
+  `innodb_flush_log_at_trx_commit = 2`. Halaman jauh lebih cepat, dengan risiko
+  kehilangan sekitar satu detik transaksi terakhir kalau VPS mati mendadak.
+
+Migrasi pertama butuh beberapa menit di disk seperti ini; itu wajar.
 
 ---
 
