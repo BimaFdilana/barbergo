@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Memasang versi terbaru dari GitHub. Jalankan di VPS sebagai pemilik folder,
+# Memasang versi terbaru. Jalankan di VPS sebagai pemilik folder,
 # bukan root:  bash deploy/perbarui.sh
 #
 # Tidak pernah menjalankan db:seed — perintah itu mengosongkan semua tabel.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-git pull --ff-only
+# server tanpa akses GitHub menerima kodenya lewat `git push vps main`
+if git remote get-url origin >/dev/null 2>&1; then
+    git pull --ff-only
+fi
 composer install --no-dev --optimize-autoloader --no-interaction
 npm ci
 npm run build
