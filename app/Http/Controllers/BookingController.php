@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreBookingRequest;
+use App\Models\Barbershop;
+use App\Models\Booking;
+use App\Services\SlotService;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class BookingController extends Controller
+{
+    /** Batas waktu pembatalan: paling lambat dua jam sebelum jadwal. */
+    public const BATAS_BATAL_JAM = 2;
+
+    public function __construct(private readonly SlotService $slot) {}
+
+    /**
+     * Formulir pemesanan. Pilihan layanan, kapster, dan tanggal dikirim lewat
+     * query string supaya tiap perubahan menghasilkan daftar slot yang dihitung
+     * ulang di server — halaman tetap jalan walau JavaScript mati.
+     */
+    public function create(Request $request, Barbershop $gerai): View
+    {
+        abort_unless($gerai->tayang(), 404);
+
+        $layanan = $gerai->services()->withoutGlobalScope('tenant')
+            ->where('aktif', true)->orderBy('harga')->get();
+
+        abort_if($layanan->isEmpty(), 404, 'Gerai ini belum memasang daftar layanan.');
+
+        $kapster = $gerai->barbers()->withoutGlobalScope('tenant')
+            ->where('aktif', true)->orderBy('nama')->get();
+
+        $terpilih  = $layanan->firstWhere('id', (int) $request->query('service')) ?? $layanan->first();
+        $kapsterId = $kapster->contains('id', (int) $request->query('barber'))
+            ? (int) $request->query('barber')
+            : null;
+
+        $tanggalTersedia = $this->slot->tanggalTersedia($gerai);
+        $tanggal = $tanggalTersedia->firstWhere('tanggal', $request->query('tanggal'))
+            ?? $tanggalTersedia->first(fn ($t) => ! $t['libur'])
+            ?? $tanggalTersedia->first();
+
+        return view('pelanggan.booking-form', [
+            'gerai'           => $gerai,
+            'layanan'         => $layanan,
+            'kapster'         => $kapster,
+            'terpilih'        => $terpilih,
+            'kapsterId'       => $kapsterId,
+            'tanggalTersedia' => $tanggalTersedia,
+            'tanggal'         => $tanggal['tanggal'],
+            'libur'           => $tanggal['libur'],
+            // alasan tutup, bila gerai menandai tanggal ini sebagai hari libur
+            'keteranganLibur' => $tanggal['keterangan'],
+            'slotJam'         => $this->slot->slot($gerai, Carbon::parse($tanggal['tanggal']), $kapsterId),
+            'jamTerpilih'     => $request->query('jam'),
+        ]);
+    }
+
+    public function store(StoreBookingRequest $request, Barbershop $gerai): RedirectResponse
+    {
+        $data = $request->validated();
+
+        try {
+            $booking = DB::transaction(function () use ($data, $gerai) {
+                // kapster ditentukan di dalam transaksi supaya pilihan otomatis
+                // memakai keadaan terbaru, bukan keadaan saat halaman dibuka
+                $barberId = $data['barber_id']
+                    ?? $this->slot->kapsterTersedia($gerai, $data['tanggal'], $data['jam'])->first()?->id;
+
+                $layanan = $gerai->services()->withoutGlobalScope('tenant')
+                    ->where('aktif', true)->findOrFail($data['service_id']);
+
+                return Booking::create([
+                    'kode_tiket'    => Booking::buatKodeTiket(),
+                    'user_id'       => auth()->id(),
+                    'barbershop_id' => $gerai->id,
+                    'service_id'    => $layanan->id,
+                    'barber_id'     => $barberId,
+                    'tanggal'       => $data['tanggal'],
+                    'jam'           => $data['jam'].':00',
+                    // harga disalin saat memesan: perubahan tarif nanti tidak
+                    // boleh mengubah nilai pesanan yang sudah jadi
+                    'harga'         => $layanan->harga,
+                    'status'        => 'menunggu',
+                    'catatan'       => $data['catatan'] ?? null,
+                ]);
+            });
+        } catch (QueryException $e) {
+            // batas unik (barber_id, tanggal, jam) menangkap dua pemesan yang
+            // menekan tombol pada detik yang sama
+            if ((int) ($e->errorInfo[1] ?? 0) !== 1062) {
+                throw $e;
+            }
+
+            return back()->withInput()->withErrors([
+                'jam' => 'Slot itu baru saja diambil orang lain. Pilih jam yang lain ya.',
+            ]);
+        }
+
+        return redirect()->route('tiket', $booking->kode_tiket)
+            ->with('sukses', 'Pesanan kamu tercatat. Tunjukkan kode tiket ini saat datang.');
+    }
+
+    /** Halaman tiket — bisa dibuka pemesan atau pemilik gerai yang bersangkutan. */
+    public function tiket(string $kode): View
+    {
+        $booking = Booking::withoutGlobalScope('tenant')
+            ->with(['barbershop', 'service', 'barber', 'user'])
+            ->where('kode_tiket', $kode)
+            ->firstOrFail();
+
+        $pengguna = auth()->user();
+
+        abort_unless(
+            $booking->user_id === $pengguna->id
+            || ($pengguna->isOwner() && $pengguna->barbershop_id === $booking->barbershop_id)
+            || $pengguna->isSuperadmin(),
+            403
+        );
+
+        return view('pelanggan.tiket', [
+            'booking'    => $booking,
+            'bisaBatal'  => $this->bisaDibatalkan($booking),
+            'batasBatal' => self::BATAS_BATAL_JAM,
+        ]);
+    }
+
+    public function batal(Booking $booking): RedirectResponse
+    {
+        $booking = Booking::withoutGlobalScope('tenant')->findOrFail($booking->id);
+
+        abort_unless($booking->user_id === auth()->id(), 403);
+
+        if (! $this->bisaDibatalkan($booking)) {
+            return back()->with('peringatan', $booking->status !== 'menunggu'
+                ? 'Pesanan ini tidak bisa dibatalkan lagi.'
+                : 'Pembatalan paling lambat '.self::BATAS_BATAL_JAM.' jam sebelum jadwal.');
+        }
+
+        $booking->update(['status' => 'batal']);
+
+        return redirect()->route('booking.index')
+            ->with('sukses', "Pesanan {$booking->kode_tiket} dibatalkan.");
+    }
+
+    /** Masih boleh dibatalkan selama berstatus menunggu dan belum lewat batas. */
+    private function bisaDibatalkan(Booking $booking): bool
+    {
+        if ($booking->status !== 'menunggu') {
+            return false;
+        }
+
+        return now()->lessThan(
+            $booking->tanggal->copy()
+                ->setTimeFromTimeString($booking->jam)
+                ->subHours(self::BATAS_BATAL_JAM)
+        );
+    }
+}

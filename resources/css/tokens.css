@@ -1,0 +1,143 @@
+/* ============================================================
+   BarberGo — Design Tokens
+   Palet chart sudah divalidasi (6 check aksesibilitas: lightness
+   band, chroma floor, CVD separation, normal-vision floor,
+   kontras). Jangan ubah nilai chart tanpa validasi ulang.
+   ============================================================ */
+
+:root {
+  /* --- Brand / UI --------------------------------------- */
+  --ink-900:      #0B0F14;   /* background paling gelap */
+  --ink-800:      #0F1419;
+  --ink-700:      #151C25;   /* surface dark (acuan validasi) */
+  --ink-600:      #202A36;
+  --ink-500:      #2E3B4A;
+  --ink-400:      #4A5A6B;
+
+  --gold-600:     #A87A14;   /* gold aksesibel di atas putih */
+  --gold-500:     #C8A253;   /* gold brand utama */
+  --gold-400:     #DCBC78;
+  --gold-300:     #EBD6A8;
+
+  --cream-100:    #F6F1E8;   /* surface hangat */
+  --cream-50:     #FBF8F3;
+  --paper:        #FFFFFF;   /* surface light (acuan validasi) */
+
+  --barber-red:   #B3342B;   /* aksen barber pole */
+  --barber-blue:  #1F4E79;
+
+  /* --- Teks ---------------------------------------------- */
+  --text-strong:  #0F1419;
+  --text:         #2E3B4A;
+  --text-muted:   #6B7A8B;
+  --text-invert:  #F6F1E8;
+  --text-invert-muted: #9AA8B8;
+
+  /* --- Garis & elevasi ----------------------------------- */
+  --border:       #E4DDD0;
+  --border-dark:  #27323F;
+  --shadow-sm:    0 1px 2px rgba(11,15,20,.06);
+  --shadow-md:    0 4px 12px rgba(11,15,20,.08);
+  --shadow-lg:    0 12px 32px rgba(11,15,20,.12);
+
+  /* --- Status (dipesan khusus, jangan dipakai sbg seri) --- */
+  --status-good:      #15803D;
+  --status-warning:   #B45309;
+  --status-serious:   #C2410C;
+  --status-critical:  #B91C1C;
+  --status-info:      #1D4ED8;
+  --status-neutral:   #6B7A8B;
+
+  /* --- Chart: kategorikal LIGHT (urutan tetap, jangan diputar) */
+  --cat-1: #A87A14;  /* gold    */
+  --cat-2: #2563EB;  /* biru    */
+  --cat-3: #DC2626;  /* merah   */
+  --cat-4: #0D9488;  /* teal    */
+  --cat-5: #9333EA;  /* ungu    */
+  --cat-6: #16A34A;  /* hijau   */
+
+  /* --- Chart: sequential (satu hue, terang -> gelap) ------ */
+  --seq-1: #F3E6C9;
+  --seq-2: #E3CB92;
+  --seq-3: #D0AE5C;
+  --seq-4: #B2893A;
+  --seq-5: #8C6A24;
+  --seq-6: #5E4714;
+
+  /* --- Chart: diverging (dua kutub + netral di tengah) ---- */
+  --div-neg-2: #B3342B;
+  --div-neg-1: #E08E86;
+  --div-mid:   #D6D3CC;
+  --div-pos-1: #7FB89A;
+  --div-pos-2: #15803D;
+
+  /* --- Chart: kerangka ----------------------------------- */
+  --chart-surface: var(--paper);
+  --chart-grid:    #EDE7DB;
+  --chart-axis:    #C9C0B0;
+  --chart-label:   var(--text-muted);
+
+  /* --- Bentuk & gerak ------------------------------------ */
+  --radius-sm: 6px;
+  --radius:    10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  --dur-fast: 120ms;
+  --dur:      200ms;
+  --dur-slow: 320ms;
+  --ease:     cubic-bezier(.2,.8,.2,1);
+
+  /* --- Tipografi ----------------------------------------- */
+  --font-display: 'Poppins', 'Inter', system-ui, sans-serif;
+  --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ============================================================
+   DARK MODE — langkah terpilih, bukan pembalikan otomatis.
+   Palet chart divalidasi terpisah terhadap surface #151C25.
+   ============================================================ */
+[data-theme="dark"] {
+  --paper:        #151C25;
+  --cream-100:    #1B232E;
+  --cream-50:     #202A36;
+
+  --text-strong:  #F6F1E8;
+  --text:         #D5DCE4;
+  --text-muted:   #94A3B4;
+
+  --border:       #27323F;
+
+  --status-good:      #2FA85C;
+  --status-warning:   #D9A21B;
+  --status-serious:   #E07A3C;
+  --status-critical:  #E35A4C;
+  --status-info:      #4A86E8;
+  --status-neutral:   #94A3B4;
+
+  /* kategorikal DARK — tervalidasi di surface #151C25 */
+  --cat-1: #BC8F24;
+  --cat-2: #4A86E8;
+  --cat-3: #E35A4C;
+  --cat-4: #19A893;
+  --cat-5: #A670E0;
+  --cat-6: #2FA85C;
+
+  --seq-1: #3A3116;
+  --seq-2: #5E4D1E;
+  --seq-3: #856C28;
+  --seq-4: #AD8C33;
+  --seq-5: #D0AE5C;
+  --seq-6: #EBD6A8;
+
+  --chart-surface: #151C25;
+  --chart-grid:    #242F3C;
+  --chart-axis:    #3A4857;
+  --chart-label:   var(--text-muted);
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.45);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,.5);
+}

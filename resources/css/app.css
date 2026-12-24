@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views';
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Token brand dipetakan jadi utility Tailwind:
+   bg-ink-800, text-gold-500, font-display, rounded-card, dst. */
+@theme {
+  --color-ink-900: #0B0F14;
+  --color-ink-800: #0F1419;
+  --color-ink-700: #151C25;
+  --color-ink-600: #202A36;
+  --color-ink-500: #2E3B4A;
+  --color-ink-400: #4A5A6B;
+
+  --color-gold-600: #A87A14;
+  --color-gold-500: #C8A253;
+  --color-gold-400: #DCBC78;
+  --color-gold-300: #EBD6A8;
+
+  --color-cream-100: #F6F1E8;
+  --color-cream-50:  #FBF8F3;
+
+  --color-barber-red:  #B3342B;
+  --color-barber-blue: #1F4E79;
+
+  --color-good:     #15803D;
+  --color-warning:  #B45309;
+  --color-serious:  #C2410C;
+  --color-critical: #B91C1C;
+  --color-info:     #1D4ED8;
+
+  --color-cat-1: #A87A14;
+  --color-cat-2: #2563EB;
+  --color-cat-3: #DC2626;
+  --color-cat-4: #0D9488;
+  --color-cat-5: #9333EA;
+  --color-cat-6: #16A34A;
+
+  --font-display: 'Poppins', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:    'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  --ease-brand: cubic-bezier(.2,.8,.2,1);
+}
+
+@layer base {
+  [x-cloak] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--cream-100);
+    color: var(--text);
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); color: var(--text-strong); }
+  :focus-visible {
+    outline: 2px solid var(--gold-600);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+/* --------------------------------------------------------------- peta
+   Elemen di dalam peta dibuat Leaflet dari JavaScript, jadi tampilannya
+   ditulis sebagai kelas biasa, bukan utility di Blade. Di luar @layer supaya
+   menang atas leaflet.css. Warnanya tetap terang di mode gelap karena ubin
+   OpenStreetMap di bawahnya juga selalu terang. */
+.pin-gerai { cursor: pointer; }
+.pin-bingkai {
+  position: absolute; left: 0; top: 0; width: 48px; height: 48px; padding: 3px;
+  background: #fff; border-radius: 14px; box-shadow: 0 3px 10px rgba(11,15,20,.28);
+  transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  transform-origin: 50% 100%;
+}
+.pin-bingkai::after {
+  content: ''; position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px;
+  background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px; z-index: -1;
+}
+.pin-bingkai img { width: 100%; height: 100%; object-fit: cover; border-radius: 11px; background: #0F1419; }
+.pin-titik {
+  position: absolute; left: 50%; top: 58px; width: 12px; height: 12px;
+  transform: translate(-50%, -50%); border-radius: 999px;
+  background: #fff; border: 3px solid #A87A14; box-shadow: 0 0 0 7px rgba(200,162,83,.32);
+}
+.pin-gerai.disorot .pin-bingkai { background: #C8A253; transform: scale(1.12); }
+.pin-gerai.terpilih .pin-bingkai, .pin-gerai.terpilih[data-lain]::after { opacity: 0; }
+.pin-gerai.tersembunyi { display: none !important; }
+.pin-gerai[data-lain]::after {
+  content: attr(data-lain); position: absolute; top: -8px; right: -10px; padding: 1px 7px;
+  border: 2px solid #fff; border-radius: 999px; background: #0F1419; color: #fff;
+  font: 700 12px/1.45 var(--font-body);
+}
+
+.popup-gerai .leaflet-popup-content-wrapper { padding: 0; border-radius: 16px; box-shadow: 0 8px 24px rgba(11,15,20,.24); }
+.popup-gerai .leaflet-popup-content { margin: 0; line-height: 1.35; }
+.popup-gerai .kartu-pin { display: flex; align-items: center; gap: 12px; padding: 8px; color: #2E3B4A; text-decoration: none; }
+.kartu-pin-gambar { flex: none; width: 60px; height: 60px; padding: 8px; border-radius: 11px; background: #0F1419; }
+.kartu-pin-gambar img { width: 100%; height: 100%; object-fit: cover; }
+.kartu-pin-gambar.foto { padding: 0; overflow: hidden; }
+.kartu-pin-isi { min-width: 0; font-family: var(--font-body); font-size: 12px; }
+.kartu-pin-isi strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #0F1419; }
+.kartu-pin-isi b { display: block; margin-top: 2px; font-family: var(--font-display); font-size: 15px; color: #0F1419; }
+.kartu-pin-isi span { color: #5B6876; }
+
+.label-radius span {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+  padding: 3px 9px; border-radius: 999px; background: #A87A14; color: #fff;
+  font: 600 12px/1.35 var(--font-body);
+}
+.leaflet-container { font-family: var(--font-body); }
+.leaflet-container .leaflet-control-zoom a { color: #0F1419; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+  <defs><pattern id="pole" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="40" height="40" fill="#0F1419"/>
+    <rect width="13" height="40" fill="#C8A253" fill-opacity=".18"/>
+    <rect x="20" width="13" height="40" fill="#B3342B" fill-opacity=".14"/>
+  </pattern></defs>
+  <rect width="40" height="40" fill="url(#pole)"/>
+</svg>

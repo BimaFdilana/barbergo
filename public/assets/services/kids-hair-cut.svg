@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" width="480" height="320" role="img" aria-label="Kids Hair Cut">
+  <defs>
+    <linearGradient id="sg-kids-hair-cut" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#232F3C"/><stop offset="1" stop-color="#0B0F14"/>
+    </linearGradient>
+    <radialGradient id="sr-kids-hair-cut" cx="0.75" cy="0.2" r="0.9">
+      <stop offset="0" stop-color="#B45309" stop-opacity=".40"/>
+      <stop offset="1" stop-color="#B45309" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="sc-kids-hair-cut"><rect width="480" height="320" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#sc-kids-hair-cut)">
+    <rect width="480" height="320" fill="url(#sg-kids-hair-cut)"/>
+    <rect width="480" height="320" fill="url(#sr-kids-hair-cut)"/>
+    <g opacity=".07" stroke="#C8A253" stroke-width="16">
+      <line x1="-60" y1="340" x2="120" y2="-20"/><line x1="10" y1="340" x2="190" y2="-20"/>
+      <line x1="80" y1="340" x2="260" y2="-20"/>
+    </g>
+    <circle cx="240" cy="132" r="68" fill="#B45309" fill-opacity=".14"/>
+    <circle cx="240" cy="132" r="68" fill="none" stroke="#C8A253" stroke-opacity=".3" stroke-width="1.5"/>
+    <g transform="translate(204 96) scale(3.0)"><g fill="none" stroke="#EBD6A8" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"><path d="M12 2.4 L14.7 8.2 L21 9.1 L16.5 13.5 L17.6 19.8 L12 16.8 L6.4 19.8 L7.5 13.5 L3 9.1 L9.3 8.2 Z"/></g></g>
+    <text x="240" y="248" text-anchor="middle" font-family="Poppins, Inter, Helvetica, Arial, sans-serif"
+          font-size="27" font-weight="700" fill="#F6F1E8">Kids Hair Cut</text>
+    <text x="240" y="276" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif"
+          font-size="15" font-weight="500" fill="#9AA8B8">Khusus anak-anak</text>
+  </g>
+  <rect x="0.75" y="0.75" width="478.5" height="318.5" rx="19.25" fill="none" stroke="#C8A253" stroke-opacity=".22" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="BarberGo">
+  <rect width="64" height="64" rx="16" fill="currentColor" fill-opacity=".08"/>
+  <g transform="translate(12 11) scale(1.72)" fill="none" stroke="currentColor"
+     stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="19" y1="3.5" x2="8.4" y2="14.1"/>
+    <line x1="13.9" y1="13.9" x2="19" y2="19"/>
+    <line x1="8.4" y1="8.4" x2="11.6" y2="11.6"/>
+    <circle cx="6" cy="6" r="2.8"/>
+    <circle cx="6" cy="17" r="2.8"/>
+  </g>
+  <circle cx="48" cy="48" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+  <circle cx="48" cy="48" r="1.9" fill="currentColor"/>
+</svg>
