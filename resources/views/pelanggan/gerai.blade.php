@@ -43,9 +43,9 @@
             </span>
 
             @if ($gerai->sedang_buka)
-                <x-badge variant="good">Buka sampai {{ jam_format($gerai->tutup) }}</x-badge>
+                <x-badge variant="good">Buka sampai {{ jam_format($gerai->jam_hari_ini['tutup']) }}</x-badge>
             @else
-                <x-badge variant="neutral">Tutup · buka {{ jam_format($gerai->buka) }}</x-badge>
+                <x-badge variant="neutral">{{ $gerai->buka_nanti ? 'Tutup · buka '.jam_format($gerai->buka_nanti) : 'Tutup' }}</x-badge>
             @endif
 
             @if ($gerai->telp)

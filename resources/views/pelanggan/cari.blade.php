@@ -206,7 +206,7 @@
                                     @endif
                                 </p>
                                 <span class="shrink-0 text-xs font-semibold {{ $b->sedang_buka ? 'text-[var(--status-good)]' : 'text-[var(--text-muted)]' }}">
-                                    {{ $b->sedang_buka ? 'Buka' : 'Buka '.jam_format($b->buka) }}
+                                    {{ $b->sedang_buka ? 'Buka' : ($b->buka_nanti ? 'Buka '.jam_format($b->buka_nanti) : 'Tutup') }}
                                 </span>
                             </div>
 

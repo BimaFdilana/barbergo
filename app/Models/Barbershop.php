@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\HaversineService;
+use App\Services\SlotService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -119,6 +120,15 @@ class Barbershop extends Model
         return $query->where('status', 'aktif');
     }
 
+    /** Jadwal mingguan dan libur yang belum lewat, untuk dimuat sekaligus. */
+    private static function relasiJadwal(): array
+    {
+        return [
+            'operatingHours' => fn ($q) => $q->withoutGlobalScope('tenant'),
+            'holidays'       => fn ($q) => $q->withoutGlobalScope('tenant')->belumLewat(),
+        ];
+    }
+
     /**
      * Lengkapi tiap gerai dengan angka ringkasan untuk kartu hasil pencarian:
      * jumlah layanan, tarif termurah, rata-rata rating, dan jumlah ulasan.
@@ -136,6 +146,7 @@ class Barbershop extends Model
         $layananAktif = fn (Builder $q) => $q->withoutGlobalScope('tenant')->where('aktif', true);
 
         return $query
+            ->with(self::relasiJadwal())
             ->withCount(['services' => $layananAktif, 'reviews' => $lepasTenant])
             ->withMin(['services as harga_termurah' => $layananAktif], 'harga')
             ->withAvg(['reviews as rata_rating' => $lepasTenant], 'rating');
@@ -229,12 +240,34 @@ class Barbershop extends Model
             : $this->logo;
     }
 
+    /**
+     * Jam buka hari ini menurut jadwal mingguan dan hari libur — sumber yang
+     * sama dengan slot pemesanan. `null` bila hari ini tutup seharian.
+     *
+     * @return array{buka:string, tutup:string}|null
+     */
+    public function getJamHariIniAttribute(): ?array
+    {
+        $this->loadMissing(self::relasiJadwal());
+
+        return app(SlotService::class)->jamOperasional($this, today());
+    }
+
     /** Apakah gerai sedang buka pada saat ini (zona waktu aplikasi). */
     public function getSedangBukaAttribute(): bool
     {
+        $jam      = $this->jam_hari_ini;
         $sekarang = now()->format('H:i:s');
 
-        return $sekarang >= $this->buka && $sekarang < $this->tutup;
+        return $jam && $sekarang >= $jam['buka'] && $sekarang < $jam['tutup'];
+    }
+
+    /** Jam buka yang masih akan datang hari ini, atau null bila sudah lewat atau libur. */
+    public function getBukaNantiAttribute(): ?string
+    {
+        $buka = $this->jam_hari_ini['buka'] ?? null;
+
+        return $buka && now()->format('H:i:s') < $buka ? $buka : null;
     }
 
     public function getRouteKeyName(): string

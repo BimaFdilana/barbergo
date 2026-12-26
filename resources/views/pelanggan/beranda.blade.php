@@ -9,7 +9,7 @@
                 Halo, {{ Str::before(auth()->user()->name, ' ') }}.
             </h1>
             <p class="mt-2 text-[var(--text-muted)]">
-                Ada {{ $totalGerai }} barbershop terdaftar di Kabupaten Bengkalis.
+                Mau potong rambut di mana hari ini?
             </p>
         </div>
 
@@ -32,24 +32,22 @@
         </div>
     </template>
 
-    {{-- ------------------------------------------------------- angka --}}
-    <dl class="mt-7 grid gap-4 sm:grid-cols-3">
-        @foreach ([
-            ['Booking mendatang', $mendatang->count(), 'Jadwal yang belum lewat'],
-            ['Sudah dilayani', $selesai, 'Sepanjang riwayat kamu'],
-            ['Belum diulas', $belumDiulas, 'Bantu pelanggan lain memilih'],
-        ] as [$label, $nilai, $sub])
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--paper)] p-5">
-                <dt class="text-sm text-[var(--text-muted)]">{{ $label }}</dt>
-                <dd>
-                    <span class="mt-1 block font-display text-3xl font-bold text-[var(--text-strong)]">{{ $nilai }}</span>
-                    <span class="mt-1 block text-xs text-[var(--text-muted)]">{{ $sub }}</span>
-                </dd>
-            </div>
-        @endforeach
-    </dl>
+    {{-- ------------------------------------------------------- gerai --}}
+    <section class="mt-8" aria-labelledby="judul-gerai">
+        <h2 id="judul-gerai" class="font-display text-xl font-bold text-[var(--text-strong)]">Semua barbershop</h2>
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_minmax(0,21rem)] lg:items-start">
+        @if ($gerai->isEmpty())
+            <p class="mt-4 text-[var(--text-muted)]">Belum ada barbershop yang tayang.</p>
+        @else
+            <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+                @foreach ($gerai as $g)
+                    <li class="flex"><x-kartu-gerai :gerai="$g" :segera="$loop->index < 5" class="w-full" /></li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
+    <div class="mt-10 grid gap-6 {{ $langganan ? 'lg:grid-cols-[1fr_minmax(0,21rem)] lg:items-start' : '' }}">
         {{-- --------------------------------------------- jadwal terdekat --}}
         <section aria-labelledby="judul-mendatang">
             <h2 id="judul-mendatang" class="font-display text-xl font-bold text-[var(--text-strong)]">
@@ -58,9 +56,8 @@
 
             @if ($mendatang->isEmpty())
                 <div class="mt-4 rounded-2xl border border-dashed border-[var(--border)]
-                            bg-[var(--paper)] py-14 text-center">
-                    <p class="text-[var(--text-muted)]">Belum ada jadwal yang kamu pesan.</p>
-                    <x-button href="{{ route('cari') }}" class="mt-4">Cari Barbershop Terdekat</x-button>
+                            bg-[var(--paper)] px-6 py-10 text-center">
+                    <p class="text-[var(--text-muted)]">Belum ada jadwal. Pilih barbershop di atas untuk memesan.</p>
                 </div>
             @else
                 <ul class="mt-4 space-y-3">
@@ -102,9 +99,9 @@
             @endif
         </section>
 
-        {{-- -------------------------------------------------- rekomendasi --}}
-        <aside class="space-y-6">
-            @if ($langganan)
+        {{-- ---------------------------------------------------- langganan --}}
+        @if ($langganan)
+            <aside>
                 <x-card title="Langganan kamu">
                     <div class="flex items-center gap-4">
                         <img src="{{ asset($langganan->gambar) }}" alt="" class="size-14 shrink-0 rounded-xl object-cover">
@@ -119,37 +116,8 @@
                         Pesan Lagi
                     </x-button>
                 </x-card>
-            @endif
-
-            <x-card title="Rating tertinggi">
-                <ul class="space-y-4">
-                    @foreach ($rekomendasi as $g)
-                        <li class="flex items-center gap-3">
-                            <img src="{{ asset($g->gambar) }}" alt="" class="size-11 shrink-0 rounded-xl object-cover">
-                            <div class="min-w-0 flex-1">
-                                <a href="{{ route('gerai.show', $g) }}"
-                                   class="block truncate font-semibold text-[var(--text-strong)] hover:text-gold-600 hover:underline">
-                                    {{ $g->nama }}
-                                </a>
-                                <p class="flex items-center gap-1.5 text-sm text-[var(--text-muted)]">
-                                    <svg class="size-3.5 text-gold-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                        <path d="M10 1.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7 1-5.6-4-3.9 5.5-.8z"/>
-                                    </svg>
-                                    {{ number_format($g->rata_rating, 1, ',', '.') }}
-                                    <span>· {{ $g->reviews_count }} ulasan</span>
-                                </p>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-
-                <p class="mt-5 border-t border-[var(--border)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
-                    Urutan berdasarkan rating, bukan jarak. Untuk mengurutkan dari yang terdekat,
-                    pakai tombol <strong>Cari dari Lokasi Saya</strong> di atas — koordinat kamu
-                    dipakai saat itu juga dan tidak disimpan.
-                </p>
-            </x-card>
-        </aside>
+            </aside>
+        @endif
     </div>
 </div>
 

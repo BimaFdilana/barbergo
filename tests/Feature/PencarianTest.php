@@ -198,12 +198,70 @@ class PencarianTest extends TestCase
     {
         $this->seedGerai();
 
-        \DB::enableQueryLog();
-        $this->get(route('cari', ['lat' => self::ACUAN_LAT, 'lng' => self::ACUAN_LNG]))->assertOk();
-        $jumlah = count(\DB::getQueryLog());
+        // hasil beserta ringkasannya, jadwal mingguan, dan libur: satu query
+        // masing-masing untuk seluruh kartu
+        $this->assertJumlahQueryTetap(route('cari', ['lat' => self::ACUAN_LAT, 'lng' => self::ACUAN_LNG]), 4);
+    }
 
-        // satu query untuk seluruh hasil beserta angka ringkasannya — bukan
-        // satu query per kartu (N+1)
-        $this->assertLessThanOrEqual(2, $jumlah, "Terjadi {$jumlah} query, kemungkinan N+1");
+    public function test_beranda_menampilkan_semua_gerai_tayang_sebagai_kartu(): void
+    {
+        $this->seedGerai();
+        $this->buatGerai('nonaktif', 'Gerai Nonaktif', 1.47, 102.11, aktif: false);
+        $this->actingAs(User::factory()->create(['role' => 'customer']));
+
+        $this->get(route('beranda'))->assertOk()
+            ->assertSee(['Razor Barbershop', 'MR.CUT Barbershop', 'Hai Barbershop', 'Rp 30.000'])
+            ->assertSee(route('booking.create', 'razor-barber'))
+            ->assertDontSee('Gerai Nonaktif')
+            ->assertDontSee('Booking mendatang')
+            ->assertDontSee('Belum diulas</dt>', false);
+
+        $this->assertJumlahQueryTetap(route('beranda'), 8);
+    }
+
+    public function test_status_buka_mengikuti_jadwal_mingguan_dan_libur(): void
+    {
+        $this->travelTo('2026-12-28 20:00:00'); // Senin
+        $gerai = $this->buatGerai('razor-barber', 'Razor Barbershop', 1.469864, 102.114166);
+        $this->assertTrue($gerai->fresh()->sedang_buka);
+
+        $jam = $gerai->operatingHours()->create(['hari' => 'Senin', 'jam_buka' => '10:00', 'jam_tutup' => '18:00', 'tutup' => false]);
+        $this->assertFalse($gerai->fresh()->sedang_buka);
+
+        $this->travelTo('2026-12-28 09:30:00');
+        $this->assertFalse($gerai->fresh()->sedang_buka);
+        $this->assertStringStartsWith('10:00', $gerai->fresh()->buka_nanti);
+
+        $this->travelTo('2026-12-28 12:00:00');
+        $this->assertTrue($gerai->fresh()->sedang_buka);
+
+        $gerai->holidays()->create(['mulai' => '2026-12-28', 'selesai' => '2026-12-28', 'keterangan' => 'Libur']);
+        $this->assertFalse($gerai->fresh()->sedang_buka);
+        $this->assertNull($gerai->fresh()->buka_nanti);
+        $this->get(route('gerai.show', $gerai))->assertOk()->assertDontSee('Buka sampai');
+
+        $gerai->holidays()->delete();
+        $jam->update(['tutup' => true]);
+        $this->assertFalse($gerai->fresh()->sedang_buka);
+    }
+
+    /** Jumlah query tidak boleh bertambah ketika gerainya bertambah (N+1). */
+    private function assertJumlahQueryTetap(string $url, int $batas): void
+    {
+        $hitung = function () use ($url) {
+            \DB::flushQueryLog();
+            \DB::enableQueryLog();
+            $this->get($url)->assertOk();
+
+            return count(\DB::getQueryLog());
+        };
+
+        $awal = $hitung();
+        foreach (range(1, 4) as $i) {
+            $this->buatGerai("tambahan-{$i}", "Gerai Tambahan {$i}", 1.47, 102.11);
+        }
+
+        $this->assertLessThanOrEqual($batas, $awal, "Terjadi {$awal} query, kemungkinan N+1");
+        $this->assertSame($awal, $hitung(), 'Jumlah query ikut bertambah bersama jumlah gerai (N+1)');
     }
 }

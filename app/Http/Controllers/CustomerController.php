@@ -26,26 +26,18 @@ class CustomerController extends Controller
                 ->orderBy('tanggal')->orderBy('jam')
                 ->take(3)->get(),
 
-            // rekomendasi dihitung dari rating, bukan dari lokasi: koordinat
-            // pengguna tidak pernah disimpan, jadi tidak tersedia di sini.
-            // Tombol "cari dari lokasi saya" di halaman ini yang mengambilnya
-            // saat itu juga lalu meneruskannya ke halaman pencarian.
-            'rekomendasi' => Barbershop::aktif()->denganRingkasan()
-                ->having('reviews_count', '>=', 5)
-                ->orderByDesc('rata_rating')
-                ->take(3)->get(),
+            // yang sedang buka lebih dulu, lalu rating tertinggi. Bukan jarak:
+            // koordinat pengguna tidak pernah disimpan, jadi tidak ada di sini
+            'gerai' => Barbershop::aktif()->denganRingkasan()->orderBy('nama')->get()
+                ->sortBy([
+                    fn ($a, $b) => $b->sedang_buka <=> $a->sedang_buka,
+                    fn ($a, $b) => $b->rata_rating <=> $a->rata_rating,
+                ])->values(),
 
             'langganan' => $langganan
                 ? Barbershop::aktif()->denganRingkasan()->find($langganan->barbershop_id)
                 : null,
             'jumlahKunjungan' => $langganan->jumlah ?? 0,
-
-            'selesai'    => Booking::withoutGlobalScope('tenant')
-                ->where('user_id', auth()->id())->where('status', 'selesai')->count(),
-            'belumDiulas'=> Booking::withoutGlobalScope('tenant')
-                ->where('user_id', auth()->id())->where('status', 'selesai')
-                ->whereDoesntHave('review')->count(),
-            'totalGerai' => Barbershop::aktif()->count(),
         ]);
     }
 

@@ -70,19 +70,18 @@ class SlotService
     /** Jadwal mingguan gerai, diambil sekali lalu diingat. */
     private function jamMingguan(Barbershop $gerai): Collection
     {
-        return $this->jamMingguan[$gerai->id] ??= OperatingHour::withoutGlobalScope('tenant')
-            ->where('barbershop_id', $gerai->id)
-            ->get()
-            ->keyBy('hari');
+        return $this->jamMingguan[$gerai->id] ??= ($gerai->relationLoaded('operatingHours')
+            ? $gerai->operatingHours
+            : OperatingHour::withoutGlobalScope('tenant')->where('barbershop_id', $gerai->id)->get()
+        )->keyBy('hari');
     }
 
     /** Seluruh libur gerai yang belum lewat, diambil sekali lalu diingat. */
     private function liburGerai(Barbershop $gerai): Collection
     {
-        return $this->libur[$gerai->id] ??= Holiday::withoutGlobalScope('tenant')
-            ->where('barbershop_id', $gerai->id)
-            ->where('selesai', '>=', today()->toDateString())
-            ->get();
+        return $this->libur[$gerai->id] ??= $gerai->relationLoaded('holidays')
+            ? $gerai->holidays
+            : Holiday::withoutGlobalScope('tenant')->where('barbershop_id', $gerai->id)->belumLewat()->get();
     }
 
     /**
