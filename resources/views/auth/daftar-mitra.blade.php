@@ -314,11 +314,6 @@
                 this.maks = Math.max(this.maks, n);
 
                 this.$nextTick(() => {
-                    // Leaflet mengukur petanya saat dipasang. Kalau langkah 2
-                    // sedang tersembunyi waktu itu, ukurannya nol dan petaknya
-                    // tampil abu-abu kosong sampai jendela diubah ukurannya.
-                    if (n === 2) this.peta?.ukurUlang();
-
                     // Fokus ditunda satu frame. Menyembunyikan langkah lama
                     // membuat peramban memindahkan fokus ke <body>, dan itu
                     // terjadi saat gaya dihitung ulang — sesudah $nextTick.

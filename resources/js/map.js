@@ -33,6 +33,10 @@ export function mapPicker({ el, lat, lng, zoom = 14, onChange }) {
     const marker = L.marker([lat, lng], { draggable: true, icon: penanda, keyboard: true })
         .addTo(peta);
 
+    // Leaflet mengukur petanya sekali saat dipasang. Di langkah yang masih
+    // tersembunyi ukurannya nol, dan petaknya abu-abu sampai diukur ulang.
+    new ResizeObserver(() => peta.invalidateSize({ animate: false })).observe(peta.getContainer());
+
     const kabari = (pos) => onChange?.(+pos.lat.toFixed(6), +pos.lng.toFixed(6));
 
     marker.on('dragend', () => kabari(marker.getLatLng()));
@@ -47,7 +51,6 @@ export function mapPicker({ el, lat, lng, zoom = 14, onChange }) {
             peta.setView([la, ln], z);
             kabari(marker.getLatLng());
         },
-        ukurUlang: () => peta.invalidateSize(),
     };
 }
 
