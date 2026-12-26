@@ -156,6 +156,44 @@ class PemesananTest extends TestCase
         );
     }
 
+    public function test_kapster_yang_libur_hari_itu_tidak_bisa_dipesan(): void
+    {
+        // besok Kamis; kapster A hanya masuk Senin
+        $this->kapsterA->update(['hari_kerja' => ['Senin']]);
+
+        $slot = app(SlotService::class)->slot($this->gerai, today()->addDay(), $this->kapsterA->id);
+        $this->assertFalse($slot->contains('tersedia', true));
+        $this->assertSame('libur', $slot->first()['alasan']);
+
+        $this->pesan()->assertSessionHasErrors('jam');
+        $this->assertSame(0, Booking::withoutGlobalScope('tenant')->count());
+
+        $this->get(route('booking.create', [$this->gerai, 'barber' => $this->kapsterA->id, 'tanggal' => $this->besok()]))
+            ->assertOk()->assertSee('Dimas Aryo libur pada tanggal ini');
+    }
+
+    // ------------------------------------------------------- formulir
+
+    public function test_formulir_membuka_hari_berikutnya_bila_slot_hari_ini_habis(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-23 21:30:00'));
+
+        $this->actingAs($this->pelanggan)->get(route('booking.create', $this->gerai))
+            ->assertOk()->assertViewHas('tanggal', '2026-12-24');
+    }
+
+    public function test_jam_terpilih_dipertahankan_hanya_selama_masih_kosong(): void
+    {
+        $url = fn (string $jam) => route('booking.create', [
+            $this->gerai, 'barber' => $this->kapsterA->id, 'tanggal' => $this->besok(), 'jam' => $jam,
+        ]);
+        $this->pesan(['jam' => '14:00']);
+
+        $this->get($url('15:00'))->assertViewHas('jamTerpilih', '15:00');
+        $this->get($url('14:00'))->assertViewHas('jamTerpilih', null);
+        $this->get($url('99:99'))->assertViewHas('jamTerpilih', null);
+    }
+
     // --------------------------------------------------------- memesan
 
     public function test_pelanggan_bisa_memesan_slot_kosong(): void

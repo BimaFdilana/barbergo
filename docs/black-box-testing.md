@@ -7,7 +7,7 @@
 >
 > Perbarui dengan: `php artisan test --filter=BlackBoxTest`
 >
-> Dijalankan terakhir: 25 Desember 2026 — **41 kasus, seluruhnya valid**.
+> Dijalankan terakhir: 26 Desember 2026 — **41 kasus, seluruhnya valid**.
 
 Metode pengujian yang dipakai adalah **black box testing**: sistem diuji dari
 sisi masukan dan keluaran saja, tanpa melihat kode di dalamnya. Tiap kasus
@@ -51,12 +51,12 @@ dilakukan peramban pengguna.
 | No | Skenario | Masukan | Hasil yang diharapkan | Hasil pengujian | Kesimpulan |
 |---|---|---|---|---|---|
 | 18 | Membuka halaman pemesanan gerai | gerai razor-barber | Daftar layanan, kapster, tanggal, dan slot jam tampil | HTTP 200, layanan dan slot tampil | Valid |
-| 19 | Memesan slot yang masih kosong | 24 Des 2026, 14.00, kapster Dimas Aryo | Pesanan tersimpan dan kode tiket terbit | Tiket terbit: BRG-DIB5PP, status "menunggu" | Valid |
+| 19 | Memesan slot yang masih kosong | 24 Des 2026, 14.00, kapster Dimas Aryo | Pesanan tersimpan dan kode tiket terbit | Tiket terbit: BRG-NXR41I, status "menunggu" | Valid |
 | 20 | Dua pelanggan memesan kapster & jam yang sama | slot 24 Des 2026 14.00 yang sudah terisi | Pesanan kedua ditolak, slot tidak dobel | Validasi menolak kolom jam, booking kedua tidak tersimpan | Valid |
 | 21 | Memesan untuk tanggal yang sudah lewat | 20 Des 2026 (hari ini 23 Des) | Ditolak validasi | Validasi menolak kolom tanggal | Valid |
-| 22 | Membuka tiket dengan kode yang benar | kode BRG-DIB5PP | Tiket dan QR code tampil | HTTP 200, tiket tampil | Valid |
+| 22 | Membuka tiket dengan kode yang benar | kode BRG-NXR41I | Tiket dan QR code tampil | HTTP 200, tiket tampil | Valid |
 | 23 | Membuka tiket dengan kode yang tidak ada | kode BRG-TIDAKADA | Halaman tidak ditemukan | HTTP 404 | Valid |
-| 24 | Membatalkan pesanan sendiri | tiket BRG-DIB5PP | Status berubah jadi batal, slot kembali kosong | Status "batal", slot bisa dipesan lagi | Valid |
+| 24 | Membatalkan pesanan sendiri | tiket BRG-NXR41I | Status berubah jadi batal, slot kembali kosong | Status "batal", slot bisa dipesan lagi | Valid |
 
 ### Panel mitra
 

@@ -29,7 +29,7 @@
      Formulir tetap bisa dipakai walau JavaScript mati: ada tombol kirim
      cadangan di tiap bagian. --}}
 <form method="GET" action="{{ route('booking.create', $gerai) }}" id="pilihan"
-      x-data="{ kirim() { this.$el.requestSubmit() } }">
+      autocomplete="off" x-data="pilihanBooking" x-on:change="kirim($event)">
     <input type="hidden" name="jam" value="">
 
     {{-- ----------------------------------------------------- 1. layanan --}}
@@ -48,11 +48,11 @@
                                      ? 'border-gold-500 bg-gold-500/8 ring-1 ring-gold-500'
                                      : 'border-[var(--border)] bg-[var(--paper)] hover:border-gold-400' }}">
                         <input type="radio" name="service" value="{{ $l->id }}"
-                               @checked($terpilih->id === $l->id) x-on:change="kirim()"
+                               @checked($terpilih->id === $l->id)
                                class="size-4 shrink-0 accent-[var(--gold-600)]">
                         <img src="{{ asset($l->foto) }}" alt="" class="size-12 shrink-0 rounded-xl">
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate font-semibold text-[var(--text-strong)]">{{ $l->nama }}</span>
+                            <span class="block font-semibold text-[var(--text-strong)]">{{ $l->nama }}</span>
                             <span class="block text-sm text-[var(--text-muted)]">{{ $l->durasi_menit }} menit</span>
                         </span>
                         <span class="shrink-0 font-display font-bold text-[var(--text-strong)]">
@@ -84,7 +84,7 @@
                                      ? 'border-gold-500 bg-gold-500/8 ring-1 ring-gold-500'
                                      : 'border-[var(--border)] bg-[var(--paper)] hover:border-gold-400' }}">
                         <input type="radio" name="barber" value="" @checked($kapsterId === null)
-                               x-on:change="kirim()" class="size-4 shrink-0 accent-[var(--gold-600)]">
+                               class="size-4 shrink-0 accent-[var(--gold-600)]">
                         <span>
                             <span class="block font-semibold text-[var(--text-strong)]">Siapa saja</span>
                             <span class="block text-sm text-[var(--text-muted)]">Kapster yang kosong</span>
@@ -98,7 +98,7 @@
                                          ? 'border-gold-500 bg-gold-500/8 ring-1 ring-gold-500'
                                          : 'border-[var(--border)] bg-[var(--paper)] hover:border-gold-400' }}">
                             <input type="radio" name="barber" value="{{ $k->id }}"
-                                   @checked($kapsterId === $k->id) x-on:change="kirim()"
+                                   @checked($kapsterId === $k->id)
                                    class="size-4 shrink-0 accent-[var(--gold-600)]">
                             <x-avatar :foto="$k->foto" :nama="$k->nama" class="size-10 rounded-full" />
                             <span class="min-w-0">
@@ -120,16 +120,16 @@
 
         {{-- `min-w-0`: peramban memberi fieldset lebar minimum sebesar isinya, jadi
              tanpa ini deretan tanggal memaksa seluruh halaman melebar, bukan
-             menggulir di dalam kotaknya sendiri --}}
+             menggulir di dalam kotaknya sendiri. `relative` pada deretannya menahan
+             radio yang disembunyikan (absolute) supaya tidak ikut melebarkan halaman --}}
         <fieldset class="mt-4 min-w-0">
             <legend class="sr-only">Tanggal dalam dua minggu ke depan</legend>
-            <div class="flex min-w-0 gap-2 overflow-x-auto pb-2">
+            <div class="relative flex min-w-0 gap-2 overflow-x-auto pb-2" x-ref="deretTanggal">
                 @foreach ($tanggalTersedia as $t)
                     <label class="shrink-0 {{ $t['libur'] ? 'cursor-not-allowed' : 'cursor-pointer' }}"
                            @if ($t['keterangan']) title="{{ $t['keterangan'] }}" @endif>
                         <input type="radio" name="tanggal" value="{{ $t['tanggal'] }}" class="sr-only peer"
-                               @checked($tanggal === $t['tanggal']) @disabled($t['libur'])
-                               x-on:change="kirim()">
+                               @checked($tanggal === $t['tanggal']) @disabled($t['libur'])>
                         <span class="flex w-16 flex-col items-center gap-0.5 rounded-xl border px-2 py-3
                                      transition-colors duration-200
                                      peer-focus-visible:ring-2 peer-focus-visible:ring-gold-500
@@ -160,7 +160,9 @@
 
 {{-- --------------------------------------------------------- 4. slot --}}
 <form method="POST" action="{{ route('booking.store', $gerai) }}" class="mt-8"
-      x-data="{ jam: @js($jamTerpilih) }">
+      x-data="{ jam: @js($jamTerpilih), mengirim: false }"
+      x-on:submit="mengirim ? $event.preventDefault() : mengirim = true"
+      x-on:pageshow.window="mengirim = false">
     @csrf
     <input type="hidden" name="service_id" value="{{ $terpilih->id }}">
     <input type="hidden" name="barber_id" value="{{ $kapsterId }}">
@@ -186,16 +188,25 @@
             <x-alert variant="warning" class="mt-4">
                 Belum ada slot untuk tanggal ini.
             </x-alert>
+        @elseif ($slotJam->contains('alasan', 'libur'))
+            <x-alert variant="warning" class="mt-4">
+                @if ($kapsterId)
+                    {{ $kapster->firstWhere('id', $kapsterId)->nama }} libur pada tanggal ini.
+                    Pilih tanggal atau kapster yang lain.
+                @else
+                    Belum ada kapster yang bertugas pada tanggal ini. Pilih tanggal yang lain.
+                @endif
+            </x-alert>
         @else
             <fieldset class="mt-4">
                 <legend class="sr-only">Slot jam yang tersedia</legend>
                 <div class="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
                     @foreach ($slotJam as $s)
-                        <label class="{{ $s['tersedia'] ? 'cursor-pointer' : 'cursor-not-allowed' }}">
+                        <label class="relative {{ $s['tersedia'] ? 'cursor-pointer' : 'cursor-not-allowed' }}">
                             {{-- radio ini yang mengirim jam, jadi formulir tetap jalan tanpa JavaScript --}}
                             <input type="radio" name="jam" value="{{ $s['jam'] }}" class="sr-only peer"
                                    @disabled(! $s['tersedia']) x-on:change="jam = '{{ $s['jam'] }}'"
-                                   @checked($jamTerpilih === $s['jam'] || old('jam') === $s['jam'])>
+                                   @checked($jamTerpilih === $s['jam'])>
                             <span class="flex flex-col items-center gap-0.5 rounded-xl border px-2 py-3
                                          transition-colors duration-200
                                          peer-focus-visible:ring-2 peer-focus-visible:ring-gold-500
@@ -250,7 +261,7 @@
                     <dt class="text-[var(--text-muted)]">Jadwal</dt>
                     <dd class="text-right font-medium text-[var(--text-strong)]">
                         {{ tanggal_id($tanggal, 'j F Y') }},
-                        <span x-text="jam ? jam.replace(':', '.') : 'belum dipilih'"></span>
+                        <span x-text="jam ? jam.replace(':', '.') : 'belum dipilih'">{{ $jamTerpilih ? str_replace(':', '.', $jamTerpilih) : 'belum dipilih' }}</span>
                     </dd>
                 </div>
                 <div class="flex items-start justify-between gap-4 border-t border-[var(--border)] pt-3">
@@ -272,8 +283,8 @@
                                  hover:border-gold-400 transition-colors duration-200">{{ old('catatan') }}</textarea>
             </div>
 
-            <x-button type="submit" size="lg" class="mt-5 w-full" x-bind:disabled="! jam">
-                <span x-text="jam ? 'Pesan Sekarang' : 'Pilih jam dulu'"></span>
+            <x-button type="submit" size="lg" class="mt-5 w-full" x-bind:disabled="! jam || mengirim">
+                <span x-text="mengirim ? 'Memproses…' : (jam ? 'Pesan Sekarang' : 'Pilih jam dulu')">Pesan Sekarang</span>
             </x-button>
 
             <p class="mt-3 text-center text-xs text-[var(--text-muted)]">

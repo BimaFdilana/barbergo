@@ -88,8 +88,17 @@ class StoreBookingRequest extends FormRequest
                     return;
                 }
 
-                if (! $slot->tersedia($this->gerai(), $data['tanggal'], $data['jam'], $data['barber_id'] ?? null)) {
-                    $validator->errors()->add('jam', 'Maaf, slot jam itu sudah keburu dipesan orang lain. Pilih jam yang lain ya.');
+                $pilihan = $slot->slot(
+                    $this->gerai(), \Illuminate\Support\Carbon::parse($data['tanggal']), $data['barber_id'] ?? null
+                )->firstWhere('jam', $data['jam']);
+
+                if (! ($pilihan['tersedia'] ?? false)) {
+                    $validator->errors()->add('jam', match ($pilihan['alasan'] ?? 'luar') {
+                        'libur' => 'Kapster tidak bertugas pada tanggal itu. Pilih tanggal atau kapster yang lain ya.',
+                        'lewat' => 'Jam itu sudah lewat. Pilih jam yang lain ya.',
+                        'luar'  => 'Jam itu di luar jam buka gerai. Pilih jam yang lain ya.',
+                        default => 'Maaf, slot jam itu sudah keburu dipesan orang lain. Pilih jam yang lain ya.',
+                    });
                 }
             },
         ];

@@ -21,6 +21,61 @@ Alpine.store('theme', {
 });
 
 /* --------------------------------------------------------------------------
+   Pilihan booking
+   Tiap perubahan layanan, kapster, atau tanggal memuat ulang halaman supaya
+   slotnya dihitung server. Posisi layar, fokus, jam, dan catatan dibawa ke
+   halaman berikutnya.
+   -------------------------------------------------------------------------- */
+const SIMPANAN_BOOKING = 'booking-pilihan';
+
+Alpine.data('pilihanBooking', () => ({
+    init() {
+        // tombol Kembali memulihkan radio yang terakhir diklik, padahal isi
+        // halamannya masih pilihan lama; tanpa ini radio itu tidak bisa diklik lagi
+        window.addEventListener('pageshow', () => this.$root.reset());
+
+        const deret = this.$refs.deretTanggal;
+        const kotak = deret.querySelector(':checked')?.closest('label');
+        if (kotak) deret.scrollLeft = kotak.offsetLeft - (deret.clientWidth - kotak.offsetWidth) / 2;
+
+        let simpanan = null;
+        try {
+            simpanan = JSON.parse(sessionStorage.getItem(SIMPANAN_BOOKING));
+            sessionStorage.removeItem(SIMPANAN_BOOKING);
+        } catch { /* penyimpanan dimatikan: halaman tetap jalan */ }
+        if (simpanan?.halaman !== location.pathname) return;
+
+        const catatan = document.getElementById('catatan');
+        if (catatan && ! catatan.value) catatan.value = simpanan.catatan;
+
+        const radio = this.$root.querySelector(`input[name="${simpanan.nama}"]:checked`);
+        if (! radio) return;
+        radio.focus({ preventScroll: true });
+        window.scrollBy({
+            top: radio.closest('section').getBoundingClientRect().top - simpanan.atas,
+            behavior: 'instant',
+        });
+    },
+
+    kirim(e) {
+        const jam = document.querySelector('input[type="radio"][name="jam"]:checked');
+        this.$root.querySelector('input[name="jam"]').value = jam?.value ?? '';
+
+        try {
+            sessionStorage.setItem(SIMPANAN_BOOKING, JSON.stringify({
+                halaman: location.pathname,
+                nama: e.target.name,
+                atas: e.target.closest('section').getBoundingClientRect().top,
+                catatan: document.getElementById('catatan')?.value ?? '',
+            }));
+        } catch { /* idem */ }
+
+        // $root, bukan $el: $el menunjuk elemen yang memicu kejadian
+        this.$root.requestSubmit();
+    },
+}));
+
+/* --------------------------------------------------------------------------
    Grafik
    Chart digambar sebagai SVG di server; JavaScript hanya menambah lapisan
    interaksi (crosshair, tooltip). Tanpa JS, grafiknya tetap tampil dan

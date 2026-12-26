@@ -344,7 +344,7 @@
                 // ke awal form — tapi hormati pengguna yang mematikan animasi
                 const halus = ! window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-                this.$el.scrollIntoView({ behavior: halus ? 'smooth' : 'auto', block: 'start' });
+                this.$root.scrollIntoView({ behavior: halus ? 'smooth' : 'auto', block: 'start' });
             },
 
             init() {

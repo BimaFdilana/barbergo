@@ -103,6 +103,9 @@ class SlotService
 
         $kapster = $this->kapsterAktif($gerai, $tanggal);
 
+        // tidak ada yang bertugas: kapster pilihan libur hari itu, atau semuanya
+        $tanpaKapster = $barberId ? ! $kapster->contains('id', $barberId) : $kapster->isEmpty();
+
         $booking = Booking::withoutGlobalScope('tenant')
             ->where('barbershop_id', $gerai->id)
             ->whereDate('tanggal', $tanggal->toDateString())
@@ -119,7 +122,7 @@ class SlotService
         $sekarang = now();
 
         return $this->jamSlot($jamKerja)->map(function (Carbon $jam) use (
-            $terisi, $jumlah, $kuota, $kapster, $barberId, $hariIni, $sekarang, $tanggal
+            $terisi, $jumlah, $kuota, $kapster, $barberId, $hariIni, $sekarang, $tanggal, $tanpaKapster
         ) {
             $kunci   = $jam->format('H:i');
             $dipakai = $terisi->get($kunci, collect());
@@ -129,7 +132,7 @@ class SlotService
                 ->lessThanOrEqualTo($sekarang);
 
             $sisa = $barberId
-                ? ($dipakai->contains($barberId) ? 0 : 1)
+                ? ($tanpaKapster || $dipakai->contains($barberId) ? 0 : 1)
                 : $kapster->reject(fn ($k) => $dipakai->contains($k->id))->count();
 
             // kuota membatasi jumlah tamu per jam, berapa pun kapster yang kosong
@@ -141,7 +144,12 @@ class SlotService
                 'jam'      => $kunci,
                 'label'    => $jam->format('H.i'),
                 'tersedia' => ! $lewat && $sisa > 0,
-                'alasan'   => $lewat ? 'lewat' : ($sisa > 0 ? null : 'penuh'),
+                'alasan'   => match (true) {
+                    $tanpaKapster => 'libur',
+                    $lewat        => 'lewat',
+                    $sisa > 0     => null,
+                    default       => 'penuh',
+                },
                 'sisa'     => $sisa,
             ];
         });

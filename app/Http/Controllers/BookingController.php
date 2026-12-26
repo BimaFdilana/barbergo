@@ -44,8 +44,17 @@ class BookingController extends Controller
 
         $tanggalTersedia = $this->slot->tanggalTersedia($gerai);
         $tanggal = $tanggalTersedia->firstWhere('tanggal', $request->query('tanggal'))
+            // hari pertama yang jamnya masih ada: malam hari, slot hari ini sudah habis
+            ?? $tanggalTersedia->first(fn ($t) => ! $t['libur'] && $this->slot
+                ->slot($gerai, Carbon::parse($t['tanggal']), $kapsterId)->contains('tersedia', true))
             ?? $tanggalTersedia->first(fn ($t) => ! $t['libur'])
             ?? $tanggalTersedia->first();
+
+        $slotJam = $this->slot->slot($gerai, Carbon::parse($tanggal['tanggal']), $kapsterId);
+
+        // jam yang sudah dipilih dipertahankan selama masih kosong pada pilihan baru
+        $jam = old('jam', $request->query('jam'));
+        $jamTerpilih = $slotJam->contains(fn ($s) => $s['jam'] === $jam && $s['tersedia']) ? $jam : null;
 
         return view('pelanggan.booking-form', [
             'gerai'           => $gerai,
@@ -58,8 +67,8 @@ class BookingController extends Controller
             'libur'           => $tanggal['libur'],
             // alasan tutup, bila gerai menandai tanggal ini sebagai hari libur
             'keteranganLibur' => $tanggal['keterangan'],
-            'slotJam'         => $this->slot->slot($gerai, Carbon::parse($tanggal['tanggal']), $kapsterId),
-            'jamTerpilih'     => $request->query('jam'),
+            'slotJam'         => $slotJam,
+            'jamTerpilih'     => $jamTerpilih,
         ]);
     }
 
