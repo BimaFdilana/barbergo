@@ -432,6 +432,50 @@ class PemesananTest extends TestCase
         $this->assertSame('menunggu', $booking->fresh()->status);
     }
 
+    // ----------------------------------------------------- daftar pesanan
+
+    private function pesanan(string $tanggal, string $jam, string $status = 'menunggu', ?User $milik = null): Booking
+    {
+        return Booking::create([
+            'kode_tiket' => Booking::buatKodeTiket(), 'user_id' => ($milik ?? $this->pelanggan)->id,
+            'barbershop_id' => $this->gerai->id, 'service_id' => $this->layanan->id,
+            'tanggal' => $tanggal, 'jam' => $jam, 'harga' => 30000, 'status' => $status,
+        ]);
+    }
+
+    public function test_order_membuka_jadwal_terdekat_lebih_dulu(): void
+    {
+        // sekarang 23 Des 14.00
+        $lewat  = $this->pesanan('2026-12-23', '10:00:00');
+        $jauh   = $this->pesanan('2026-12-30', '10:00:00');
+        $dekat  = $this->pesanan('2026-12-23', '18:00:00');
+        $this->pesanan('2026-12-22', '10:00:00', 'selesai');
+        $this->pesanan('2026-12-24', '10:00:00', milik: $this->pelangganLain());
+
+        $this->actingAs($this->pelanggan)->get(route('booking.index'))->assertOk()
+            ->assertViewHas('status', 'menunggu')
+            ->assertViewHas('daftar', fn ($d) => $d->pluck('id')->all() === [$dekat->id, $jauh->id, $lewat->id])
+            ->assertSee('Jadwalnya sudah lewat');
+    }
+
+    public function test_tab_order_menyaring_menurut_status(): void
+    {
+        $id = [];
+        foreach (Booking::STATUS as $i => $status) {
+            $id[$status] = $this->pesanan('2026-12-'.(24 + $i), '10:00:00', $status)->id;
+        }
+
+        $this->actingAs($this->pelanggan);
+        foreach (Booking::STATUS as $status) {
+            $this->get(route('booking.index', ['status' => $status]))->assertOk()
+                ->assertViewHas('daftar', fn ($d) => $d->pluck('id')->all() === [$id[$status]]);
+        }
+
+        $this->get(route('booking.index', ['status' => 'semua']))
+            ->assertViewHas('daftar', fn ($d) => $d->total() === 4);
+        $this->get(route('booking.index', ['status' => 'ngawur']))->assertViewHas('status', 'menunggu');
+    }
+
     // ---------------------------------------------------------- ulasan
 
     public function test_ulasan_hanya_bisa_ditulis_setelah_layanan_selesai(): void

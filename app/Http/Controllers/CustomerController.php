@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Barbershop;
 use App\Models\Booking;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CustomerController extends Controller
@@ -48,14 +49,27 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function booking(): View
+    /** Daftar pesanan per status; yang dibuka lebih dulu adalah yang akan datang. */
+    public function booking(Request $request): View
     {
+        $status = $request->query('status');
+        $status = in_array($status, [...Booking::STATUS, 'semua'], true) ? $status : 'menunggu';
+
+        $milikku = Booking::where('user_id', auth()->id());
+
         return view('pelanggan.booking', [
-            'daftar' => Booking::with(['barbershop', 'service', 'barber'])
-                ->where('user_id', auth()->id())
-                ->with('review')
-                ->orderByDesc('tanggal')->orderByDesc('jam')
-                ->paginate(10),
+            'status' => $status,
+            'jumlah' => (clone $milikku)->selectRaw('status, COUNT(*) AS n')->groupBy('status')->pluck('n', 'status'),
+            'daftar' => $milikku
+                ->with(['barbershop', 'service', 'barber', 'review'])
+                ->when($status !== 'semua', fn ($q) => $q->where('status', $status))
+                // yang akan datang di atas, mulai dari yang paling dekat; jadwal
+                // lewat yang belum ditandai gerai menyusul di bawahnya
+                ->when($status === 'menunggu', fn ($q) => $q
+                    ->orderByRaw('TIMESTAMP(tanggal, jam) < ?', [now()])
+                    ->orderByRaw('ABS(TIMESTAMPDIFF(MINUTE, ?, TIMESTAMP(tanggal, jam)))', [now()]))
+                ->orderByDesc('tanggal')->orderByDesc('jam')->orderByDesc('id')
+                ->paginate(10)->withQueryString(),
         ]);
     }
 }

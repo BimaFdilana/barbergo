@@ -96,7 +96,7 @@
                     @endforeach
                 </ul>
 
-                <x-button href="{{ route('booking.index') }}" variant="ghost" size="sm" class="mt-4">
+                <x-button href="{{ route('booking.index', ['status' => 'semua']) }}" variant="ghost" size="sm" class="mt-4">
                     Lihat seluruh riwayat
                 </x-button>
             @endif

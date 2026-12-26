@@ -71,7 +71,8 @@ memasukkan kodenya, pesanan ditandai selesai, dan kamu langsung dilayani.
 
 ### 1.5 Membatalkan pesanan
 
-1. Buka menu **Order**.
+1. Buka menu **Order**. Yang terbuka adalah tab **Menunggu**, dengan jadwal
+   terdekat paling atas; tab lain memuat pesanan selesai, dibatalkan, dan hangus.
 2. Tekan **Batalkan** pada pesanan yang dimaksud.
 
 **Batas waktunya 1 jam sebelum jadwal.** Lewat dari itu tombol batal tidak
