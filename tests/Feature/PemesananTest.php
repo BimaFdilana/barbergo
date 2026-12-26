@@ -479,6 +479,33 @@ class PemesananTest extends TestCase
 
     // ----------------------------------------------------- daftar pesanan
 
+    public function test_kartu_jadwal_mengingatkan_20_menit_sebelumnya(): void
+    {
+        $this->pesanan('2026-12-23', '15:00:00');   // layanan 30 menit
+        $this->actingAs($this->pelanggan);
+
+        foreach ([
+            '14:39:59' => 'nanti',
+            '14:40:00' => 'segera',
+            '14:59:59' => 'segera',
+            '15:00:00' => 'masuk',
+            '15:29:59' => 'masuk',
+            '15:30:00' => 'lewat',
+        ] as $jam => $keadaan) {
+            Carbon::setTestNow("2026-12-23 {$jam}");
+            $this->get(route('beranda'))->assertOk()->assertSee('data-keadaan="'.$keadaan.'"', false);
+        }
+    }
+
+    public function test_beranda_menaruh_jadwal_di_atas_daftar_gerai(): void
+    {
+        $this->pesanan('2026-12-24', '15:00:00');
+
+        $this->actingAs($this->pelanggan)->get(route('beranda'))->assertOk()
+            ->assertSeeInOrder(['Jadwal kamu', 'Lihat Tiket', 'Semua barbershop'])
+            ->assertSee('data-keadaan="nanti"', false);
+    }
+
     private function pesanan(string $tanggal, string $jam, string $status = 'menunggu', ?User $milik = null): Booking
     {
         return Booking::create([

@@ -32,22 +32,7 @@
         </div>
     </template>
 
-    {{-- ------------------------------------------------------- gerai --}}
-    <section class="mt-8" aria-labelledby="judul-gerai">
-        <h2 id="judul-gerai" class="font-display text-xl font-bold text-[var(--text-strong)]">Semua barbershop</h2>
-
-        @if ($gerai->isEmpty())
-            <p class="mt-4 text-[var(--text-muted)]">Belum ada barbershop yang tayang.</p>
-        @else
-            <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-                @foreach ($gerai as $g)
-                    <li class="flex"><x-kartu-gerai :gerai="$g" :segera="$loop->index < 5" class="w-full" /></li>
-                @endforeach
-            </ul>
-        @endif
-    </section>
-
-    <div class="mt-10 grid gap-6 {{ $langganan ? 'lg:grid-cols-[1fr_minmax(0,21rem)] lg:items-start' : '' }}">
+    <div class="mt-8 grid gap-x-6 gap-y-10 {{ $langganan ? 'lg:grid-cols-[1fr_minmax(0,21rem)] lg:items-start' : '' }}">
         {{-- --------------------------------------------- jadwal terdekat --}}
         <section aria-labelledby="judul-mendatang">
             <h2 id="judul-mendatang" class="font-display text-xl font-bold text-[var(--text-strong)]">
@@ -57,39 +42,12 @@
             @if ($mendatang->isEmpty())
                 <div class="mt-4 rounded-2xl border border-dashed border-[var(--border)]
                             bg-[var(--paper)] px-6 py-10 text-center">
-                    <p class="text-[var(--text-muted)]">Belum ada jadwal. Pilih barbershop di atas untuk memesan.</p>
+                    <p class="text-[var(--text-muted)]">Belum ada jadwal. Pilih barbershop di bawah untuk memesan.</p>
                 </div>
             @else
                 <ul class="mt-4 space-y-3">
                     @foreach ($mendatang as $b)
-                        <li class="rounded-2xl border border-[var(--border)] bg-[var(--paper)] p-5">
-                            {{-- `flex-wrap` + `basis-40`: di 375px, kode tiket dan tombolnya
-                                 tidak muat sebaris dengan nama layanan, jadi kolom tiket
-                                 turun ke baris sendiri alih-alih memaksa kartu melebar --}}
-                            <div class="flex flex-wrap items-start gap-4">
-                                <img src="{{ asset($b->barbershop->gambar) }}" alt="" class="size-14 shrink-0 rounded-xl object-cover">
-
-                                <div class="min-w-0 flex-1 basis-40">
-                                    <p class="truncate font-display text-lg font-semibold text-[var(--text-strong)]">
-                                        {{ $b->service->nama }}
-                                    </p>
-                                    <p class="truncate text-sm text-[var(--text-muted)]">
-                                        {{ $b->barbershop->nama }}@if ($b->barber) · {{ $b->barber->nama }} @endif
-                                    </p>
-                                    <p class="mt-2 text-sm font-medium text-[var(--text-strong)]">
-                                        {{ tanggal_id($b->tanggal, 'l, j F') }} · pukul {{ jam_format($b->jam) }}
-                                    </p>
-                                </div>
-
-                                <div class="ml-auto shrink-0 text-right">
-                                    <p class="font-mono text-sm font-semibold text-gold-600">{{ $b->kode_tiket }}</p>
-                                    <x-button href="{{ route('tiket', $b->kode_tiket) }}"
-                                              variant="secondary" size="sm" class="mt-2">
-                                        Lihat Tiket
-                                    </x-button>
-                                </div>
-                            </div>
-                        </li>
+                        <x-kartu-jadwal :booking="$b" />
                     @endforeach
                 </ul>
 
@@ -101,7 +59,8 @@
 
         {{-- ---------------------------------------------------- langganan --}}
         @if ($langganan)
-            <aside>
+            {{-- di ponsel turun ke bawah daftar barbershop --}}
+            <aside class="max-lg:order-last">
                 <x-card title="Langganan kamu">
                     <div class="flex items-center gap-4">
                         <img src="{{ asset($langganan->gambar) }}" alt="" class="size-14 shrink-0 rounded-xl object-cover">
@@ -118,6 +77,21 @@
                 </x-card>
             </aside>
         @endif
+
+        {{-- ------------------------------------------------------- gerai --}}
+        <section class="{{ $langganan ? 'lg:col-span-2' : '' }}" aria-labelledby="judul-gerai">
+            <h2 id="judul-gerai" class="font-display text-xl font-bold text-[var(--text-strong)]">Semua barbershop</h2>
+
+            @if ($gerai->isEmpty())
+                <p class="mt-4 text-[var(--text-muted)]">Belum ada barbershop yang tayang.</p>
+            @else
+                <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+                    @foreach ($gerai as $g)
+                        <li class="flex"><x-kartu-gerai :gerai="$g" :segera="$loop->index < 5" class="w-full" /></li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
     </div>
 </div>
 

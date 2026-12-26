@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class Booking extends Model
@@ -27,6 +28,9 @@ class Booking extends Model
             'dikonfirmasi_pada' => 'datetime',
         ];
     }
+
+    /** Berapa menit sebelum jam mulai kartu jadwal pelanggan mulai mengingatkan. */
+    public const MENIT_PENGINGAT = 20;
 
     public const STATUS = ['menunggu', 'selesai', 'batal', 'hangus'];
 
@@ -104,10 +108,44 @@ class Booking extends Model
 
     // ----------------------------------------------------------- perilaku
 
+    /** Tanggal dan jam mulai sebagai satu waktu. */
+    public function mulai(): Carbon
+    {
+        return Carbon::parse($this->tanggal->toDateString().' '.$this->jam);
+    }
+
+    /** Jam mulai ditambah durasi layanannya. */
+    public function perkiraanSelesai(): Carbon
+    {
+        return $this->mulai()->addMinutes($this->service?->durasi_menit ?? 30);
+    }
+
     /** Apakah jam mulainya sudah lewat. */
     public function jadwalLewat(): bool
     {
-        return $this->tanggal->copy()->setTimeFromTimeString($this->jam)->isPast();
+        return $this->mulai()->isPast();
+    }
+
+    /** Sisa menit sampai jam mulai, dibulatkan ke atas; 0 bila sudah mulai. */
+    public function menitMenujuJadwal(): int
+    {
+        return max(0, (int) ceil(($this->mulai()->timestamp - now()->timestamp) / 60));
+    }
+
+    /**
+     * Keadaan kartu jadwal: nanti, segera, masuk, atau lewat. Aturan yang sama
+     * dijalankan ulang di peramban oleh `kartuJadwal` (resources/js/app.js).
+     */
+    public function keadaanJadwal(): string
+    {
+        $menit = $this->menitMenujuJadwal();
+
+        return match (true) {
+            $menit > self::MENIT_PENGINGAT               => 'nanti',
+            $menit > 0                                   => 'segera',
+            now()->lessThan($this->perkiraanSelesai())   => 'masuk',
+            default                                      => 'lewat',
+        };
     }
 
     /** Kode tiket acak yang belum terpakai, format BRG-XXXXXX. */

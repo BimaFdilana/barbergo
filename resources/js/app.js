@@ -92,6 +92,30 @@ Alpine.data('konfirmasiBooking', () => ({
     },
 }));
 
+/* Kartu jadwal di beranda: keadaannya berganti sendiri selama halaman terbuka.
+   Waktunya dalam detik epoch, jadi zona waktu ponsel tidak berpengaruh. */
+Alpine.data('kartuJadwal', (mulai, selesai, pengingat) => ({
+    menit: 0,
+    detak: null,
+
+    init() {
+        this.hitung();
+        this.detak = setInterval(() => this.hitung(), 5000);
+    },
+
+    destroy() {
+        clearInterval(this.detak);
+    },
+
+    hitung() {
+        const kini = Math.floor(Date.now() / 1000);
+        this.menit = Math.max(0, Math.ceil((mulai - kini) / 60));
+        this.$root.dataset.keadaan = this.menit > pengingat ? 'nanti'
+            : this.menit > 0 ? 'segera'
+            : kini < selesai ? 'masuk' : 'lewat';
+    },
+}));
+
 /* --------------------------------------------------------------------------
    Grafik
    Chart digambar sebagai SVG di server; JavaScript hanya menambah lapisan
