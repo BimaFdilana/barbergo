@@ -21,57 +21,74 @@ Alpine.store('theme', {
 });
 
 /* --------------------------------------------------------------------------
-   Pilihan booking
-   Tiap perubahan layanan, kapster, atau tanggal memuat ulang halaman supaya
-   slotnya dihitung server. Posisi layar, fokus, jam, dan catatan dibawa ke
-   halaman berikutnya.
+   Wizard booking
+   Pilihan tiap langkah dibawa di alamat halaman. Hanya tanggal yang memuat
+   ulang langkahnya sendiri, karena slotnya dihitung server.
    -------------------------------------------------------------------------- */
-const SIMPANAN_BOOKING = 'booking-pilihan';
+const POSISI_BOOKING = 'booking-posisi';
+const kunciCatatan = () => `booking-catatan:${location.pathname}`;
 
-Alpine.data('pilihanBooking', () => ({
+// penyimpanan bisa dimatikan peramban; halamannya tetap harus jalan
+const simpanan = {
+    baca(kunci) { try { return sessionStorage.getItem(kunci); } catch { return null; } },
+    tulis(kunci, isi) { try { sessionStorage.setItem(kunci, isi); } catch { /* lewati */ } },
+    hapus(kunci) { try { sessionStorage.removeItem(kunci); } catch { /* lewati */ } },
+};
+
+Alpine.data('wizardBooking', () => ({
+    dipilih: false,
+
     init() {
-        // tombol Kembali memulihkan radio yang terakhir diklik, padahal isi
-        // halamannya masih pilihan lama; tanpa ini radio itu tidak bisa diklik lagi
-        window.addEventListener('pageshow', () => this.$root.reset());
+        const samakan = () => {
+            // tombol Kembali memulihkan tanggal yang terakhir diklik, padahal
+            // slotnya masih milik tanggal lama; tanpa ini tanggal itu tidak
+            // bisa diklik lagi
+            this.$root.querySelectorAll('input[type="radio"][name="tanggal"]')
+                .forEach((r) => { r.checked = r.defaultChecked; });
+            this.dipilih = !! this.$root.querySelector('[name="service"]:checked, [name="jam"]:checked');
+        };
+        samakan();
+        window.addEventListener('pageshow', samakan);
+
+        // belum ada tanggal di alamat berarti pesanan baru: catatan lama dibuang
+        if (! new URLSearchParams(location.search).has('tanggal')) simpanan.hapus(kunciCatatan());
 
         const deret = this.$refs.deretTanggal;
-        const kotak = deret.querySelector(':checked')?.closest('label');
+        if (! deret) return;
+
+        const radio = deret.querySelector(':checked');
+        const kotak = radio?.closest('label');
         if (kotak) deret.scrollLeft = kotak.offsetLeft - (deret.clientWidth - kotak.offsetWidth) / 2;
 
-        let simpanan = null;
-        try {
-            simpanan = JSON.parse(sessionStorage.getItem(SIMPANAN_BOOKING));
-            sessionStorage.removeItem(SIMPANAN_BOOKING);
-        } catch { /* penyimpanan dimatikan: halaman tetap jalan */ }
-        if (simpanan?.halaman !== location.pathname) return;
-
-        const catatan = document.getElementById('catatan');
-        if (catatan && ! catatan.value) catatan.value = simpanan.catatan;
-
-        const radio = this.$root.querySelector(`input[name="${simpanan.nama}"]:checked`);
-        if (! radio) return;
+        // sesudah ganti tanggal, layar dan fokus kembali ke tempat semula
+        const atas = simpanan.baca(POSISI_BOOKING);
+        simpanan.hapus(POSISI_BOOKING);
+        if (atas === null || ! radio) return;
         radio.focus({ preventScroll: true });
-        window.scrollBy({
-            top: radio.closest('section').getBoundingClientRect().top - simpanan.atas,
-            behavior: 'instant',
-        });
+        window.scrollBy({ top: deret.getBoundingClientRect().top - Number(atas), behavior: 'instant' });
     },
 
-    kirim(e) {
-        const jam = document.querySelector('input[type="radio"][name="jam"]:checked');
-        this.$root.querySelector('input[name="jam"]').value = jam?.value ?? '';
+    ubah(e) {
+        if (e.target.name !== 'tanggal') {
+            this.dipilih = true;
+            return;
+        }
 
-        try {
-            sessionStorage.setItem(SIMPANAN_BOOKING, JSON.stringify({
-                halaman: location.pathname,
-                nama: e.target.name,
-                atas: e.target.closest('section').getBoundingClientRect().top,
-                catatan: document.getElementById('catatan')?.value ?? '',
-            }));
-        } catch { /* idem */ }
+        simpanan.tulis(POSISI_BOOKING, this.$refs.deretTanggal.getBoundingClientRect().top);
+        this.$root.requestSubmit(this.$refs.segarkan);
+    },
+}));
 
-        // $root, bukan $el: $el menunjuk elemen yang memicu kejadian
-        this.$root.requestSubmit();
+/** Catatan disimpan sementara supaya tidak hilang saat kembali mengubah pilihan. */
+Alpine.data('konfirmasiBooking', () => ({
+    mengirim: false,
+
+    init() {
+        this.$refs.catatan.value ||= simpanan.baca(kunciCatatan()) ?? '';
+    },
+
+    simpan() {
+        simpanan.tulis(kunciCatatan(), this.$refs.catatan.value);
     },
 }));
 

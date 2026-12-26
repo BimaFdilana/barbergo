@@ -194,7 +194,8 @@ class PemesananTest extends TestCase
         $this->pesan()->assertSessionHasErrors('jam');
         $this->assertSame(0, Booking::withoutGlobalScope('tenant')->count());
 
-        $this->get(route('booking.create', [$this->gerai, 'barber' => $this->kapsterA->id, 'tanggal' => $this->besok()]))
+        $this->get(route('booking.create', [$this->gerai, 'service' => $this->layanan->id,
+            'barber' => $this->kapsterA->id, 'tanggal' => $this->besok(), 'langkah' => 'jadwal']))
             ->assertOk()->assertSee('Dimas Aryo libur pada tanggal ini');
     }
 
@@ -238,7 +239,8 @@ class PemesananTest extends TestCase
         // hari ini dilewati, jadi formulir langsung membuka besok
         $this->get(route('booking.create', $this->gerai))->assertViewHas('tanggal', $this->besok());
 
-        $this->get(route('booking.create', [$this->gerai, 'tanggal' => today()->toDateString()]))
+        $this->get(route('booking.create', [$this->gerai, 'service' => $this->layanan->id,
+            'tanggal' => today()->toDateString(), 'langkah' => 'jadwal']))
             ->assertOk()->assertSee('Kamu sudah punya booking pada tanggal ini')
             ->assertSee(route('tiket', $kode))->assertDontSee('Pesan Sekarang');
     }
@@ -251,6 +253,49 @@ class PemesananTest extends TestCase
 
         $this->actingAs($this->pelanggan)->get(route('booking.create', $this->gerai))
             ->assertOk()->assertViewHas('tanggal', '2026-12-24');
+    }
+
+    public function test_wizard_membuka_langkah_sesuai_pilihan_yang_sudah_ada(): void
+    {
+        $buka = fn (array $q = []) => $this->actingAs($this->pelanggan)
+            ->get(route('booking.create', [$this->gerai, ...$q]))->assertOk();
+        $lengkap = ['service' => $this->layanan->id, 'tanggal' => $this->besok(), 'jam' => '15:00'];
+
+        // mulai dari awal tanpa layanan terpilih; dari halaman gerai langsung ke kapster
+        $buka()->assertViewHas('langkah', 'layanan')->assertViewHas('terpilih', null)->assertViewHas('kurang', null);
+        $buka(['service' => $this->layanan->id])->assertViewHas('langkah', 'kapster');
+        $buka([...$lengkap, 'langkah' => 'konfirmasi'])->assertViewHas('langkah', 'konfirmasi')
+            ->assertSee('Pesan Sekarang')->assertSee('pukul 15.00');
+
+        // langkah tidak bisa dilompati lewat alamat
+        $buka(['langkah' => 'konfirmasi'])->assertViewHas('langkah', 'layanan')->assertSee('Pilih dulu layanan');
+        $buka(['service' => $this->layanan->id, 'langkah' => 'konfirmasi'])
+            ->assertViewHas('langkah', 'jadwal')->assertSee('Pilih dulu jam');
+        $buka([...$lengkap, 'jam' => '23:00', 'langkah' => 'konfirmasi'])
+            ->assertViewHas('langkah', 'jadwal')->assertSee('Jam itu sudah tidak tersedia');
+        $buka(['langkah' => 'ngawur'])->assertViewHas('langkah', 'layanan');
+    }
+
+    public function test_slot_yang_keburu_diambil_mengembalikan_ke_langkah_jadwal(): void
+    {
+        $this->pesan(['jam' => '15:00']);
+        $this->pelanggan = $this->pelangganLain();
+
+        $konfirmasi = route('booking.create', [$this->gerai, 'service' => $this->layanan->id,
+            'barber' => $this->kapsterA->id, 'tanggal' => $this->besok(), 'jam' => '15:00', 'langkah' => 'konfirmasi']);
+
+        $this->from($konfirmasi);
+        $this->pesan(['jam' => '15:00'])->assertRedirect($konfirmasi);
+        $this->get($konfirmasi)->assertViewHas('langkah', 'jadwal')->assertSee('keburu dipesan orang lain');
+    }
+
+    public function test_gerai_tanpa_kapster_melewati_langkah_kapster(): void
+    {
+        Barber::withoutGlobalScope('tenant')->update(['aktif' => false]);
+
+        $this->actingAs($this->pelanggan)
+            ->get(route('booking.create', [$this->gerai, 'service' => $this->layanan->id]))
+            ->assertViewHas('langkah', 'jadwal')->assertSee('Belum ada kapster yang bertugas');
     }
 
     public function test_jam_terpilih_dipertahankan_hanya_selama_masih_kosong(): void

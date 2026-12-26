@@ -256,8 +256,8 @@ class BlackBoxTest extends TestCase
 
         $this->get(route('booking.create', $this->gerai))->assertOk()->assertSee('Regular Hair Cut');
         $this->catat('Pemesanan', 'Membuka halaman pemesanan gerai',
-            'gerai razor-barber', 'Daftar layanan, kapster, tanggal, dan slot jam tampil',
-            'HTTP 200, layanan dan slot tampil');
+            'gerai razor-barber', 'Langkah pertama tampil dengan daftar layanan dan tarif',
+            'HTTP 200, daftar layanan tampil');
 
         $res = $this->post(route('booking.store', $this->gerai), [
             'service_id' => $this->layanan->id, 'barber_id' => $this->kapster->id,

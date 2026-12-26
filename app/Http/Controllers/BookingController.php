@@ -23,9 +23,9 @@ class BookingController extends Controller
     public function __construct(private readonly SlotService $slot) {}
 
     /**
-     * Formulir pemesanan. Pilihan layanan, kapster, dan tanggal dikirim lewat
-     * query string supaya tiap perubahan menghasilkan daftar slot yang dihitung
-     * ulang di server — halaman tetap jalan walau JavaScript mati.
+     * Wizard pemesanan: layanan, kapster, jadwal, konfirmasi. Langkah dan semua
+     * pilihannya dibawa di query string, jadi slot selalu dihitung server dan
+     * halaman tetap jalan walau JavaScript mati.
      */
     public function create(Request $request, Barbershop $gerai): View
     {
@@ -39,7 +39,7 @@ class BookingController extends Controller
         $kapster = $gerai->barbers()->withoutGlobalScope('tenant')
             ->where('aktif', true)->orderBy('nama')->get();
 
-        $terpilih  = $layanan->firstWhere('id', (int) $request->query('service')) ?? $layanan->first();
+        $terpilih  = $layanan->firstWhere('id', (int) $request->query('service'));
         $kapsterId = $kapster->contains('id', (int) $request->query('barber'))
             ? (int) $request->query('barber')
             : null;
@@ -53,7 +53,8 @@ class BookingController extends Controller
             ->whereBetween('tanggal', [$tanggalTersedia->first()['tanggal'], $tanggalTersedia->last()['tanggal']])
             ->orderBy('jam')->get()
             ->keyBy(fn ($b) => $b->tanggal->toDateString());
-        $tanggal = $tanggalTersedia->firstWhere('tanggal', $request->query('tanggal'))
+        $tanggalDiminta = $tanggalTersedia->firstWhere('tanggal', $request->query('tanggal'));
+        $tanggal = $tanggalDiminta
             // hari pertama yang jamnya masih ada: malam hari, slot hari ini sudah habis
             ?? $tanggalTersedia->first(fn ($t) => ! $t['libur'] && ! $terpakai->has($t['tanggal']) && $this->slot
                 ->slot($gerai, Carbon::parse($t['tanggal']), $kapsterId)->contains('tersedia', true))
@@ -70,7 +71,44 @@ class BookingController extends Controller
         $jam = old('jam', $request->query('jam'));
         $jamTerpilih = $slotJam->contains(fn ($s) => $s['jam'] === $jam && $s['tersedia']) ? $jam : null;
 
+        $daftarLangkah = array_filter([
+            'layanan'    => 'Layanan',
+            'kapster'    => $kapster->isNotEmpty() ? 'Kapster' : null,
+            'jadwal'     => 'Jadwal',
+            'konfirmasi' => 'Konfirmasi',
+        ]);
+
+        // tanpa langkah di alamatnya: mulai dari awal, atau langsung ke langkah
+        // kedua kalau layanannya sudah dipilih dari halaman gerai
+        $langkah = $request->query('langkah');
+        if (! is_string($langkah) || ! isset($daftarLangkah[$langkah])) {
+            $langkah = array_keys($daftarLangkah)[$terpilih ? 1 : 0];
+        }
+
+        // langkah tidak bisa dilompati selama pilihan sebelumnya belum sah
+        $kurang = null;
+        if (! $terpilih && $langkah !== 'layanan') {
+            $langkah = 'layanan';
+            $kurang  = 'Pilih dulu layanan yang kamu mau.';
+        } elseif ($langkah === 'konfirmasi' && ! $jamTerpilih) {
+            $langkah = 'jadwal';
+            $kurang  = $request->filled('jam')
+                ? 'Jam itu sudah tidak tersedia. Pilih jam yang lain ya.'
+                : 'Pilih dulu jam yang kamu mau.';
+        }
+
         return view('pelanggan.booking-form', [
+            'daftarLangkah'   => $daftarLangkah,
+            'langkah'         => $langkah,
+            'kurang'          => $kurang,
+            // dibawa ke langkah lain; tanggal bawaan tidak ikut, supaya tetap
+            // dicarikan ulang kalau kapsternya berganti
+            'pilihan'         => array_filter([
+                'service' => $terpilih?->id,
+                'barber'  => $kapsterId,
+                'tanggal' => $tanggalDiminta['tanggal'] ?? null,
+                'jam'     => $tanggalDiminta ? $jamTerpilih : null,
+            ]),
             'gerai'           => $gerai,
             'layanan'         => $layanan,
             'kapster'         => $kapster,

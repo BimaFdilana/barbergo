@@ -48,16 +48,18 @@ ini**, atau ketik nama gerai di kolom pencarian.
 
 1. Tekan nama gerai untuk membuka detailnya — tarif, durasi, kapster, jam buka,
    dan ulasan pelanggan lain.
-2. Tekan **Pesan Sekarang**.
-3. Pilih **layanan** (tarif dan durasi ikut tampil), lalu pilih **kapster**.
-4. Pilih **tanggal** dari deretan tanggal di atas, lalu pilih **jam** dari slot
+2. Tekan **Pesan Jadwal**. Pemesanan dibagi jadi empat langkah; langkah yang
+   sudah lewat bisa ditekan untuk mengubah pilihannya.
+3. Langkah 1, pilih **layanan** (tarif dan durasi ikut tampil). Langkah 2, pilih
+   **kapster**, atau "Siapa saja".
+4. Langkah 3, pilih **tanggal** dari deretan tanggal di atas, lalu pilih **jam** dari slot
    yang tersedia.
    - Jam yang sudah dipesan orang lain, atau sudah lewat, tidak bisa ditekan.
    - Kalau satu hari tidak punya slot sama sekali, berarti gerai tutup atau
      kapster itu sudah penuh — coba tanggal atau kapster lain.
    - Satu hari hanya bisa satu booking, di gerai mana pun. Tanggal bertanda
      **dipesan** sudah ada bookingnya; batalkan dulu kalau mau pindah gerai.
-5. Periksa ringkasan pesanan, lalu tekan **Konfirmasi Pesanan**.
+5. Langkah 4, periksa ringkasan pesanan, lalu tekan **Pesan Sekarang**.
 
 Sistem menerbitkan **kode tiket** berbentuk `BRG-XXXXXX` beserta QR code.
 
