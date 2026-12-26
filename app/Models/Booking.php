@@ -82,6 +82,16 @@ class Booking extends Model
         return $query->whereDate('tanggal', today());
     }
 
+    /**
+     * Pesanan yang memakai jatah satu booking per hari milik pelanggan. Hanya
+     * pembatalan yang mengembalikan jatahnya.
+     */
+    public function scopeJatahHarian(Builder $query, int $userId): Builder
+    {
+        return $query->withoutGlobalScope('tenant')
+            ->where('user_id', $userId)->where('status', '!=', 'batal');
+    }
+
     public function scopeMendatang(Builder $query): Builder
     {
         return $query->whereDate('tanggal', '>=', today())->where('status', 'menunggu');

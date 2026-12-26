@@ -108,7 +108,7 @@ dengan keadaan kosong. Fallback peta manual menghasilkan titik 1.471234,
 - [x] Proses booking + generate kode tiket unik (format `BRG-XXXXXX`)
 - [x] Halaman tiket (QR code + detail, siap dicetak)
 - [x] Riwayat booking + status (menunggu / selesai / batal / hangus)
-- [x] Batalkan booking (maks H-2 jam)
+- [x] Batalkan booking (maks H-1 jam)
 - [x] Beri rating & review setelah layanan selesai
 
 **Catatan rancangan**

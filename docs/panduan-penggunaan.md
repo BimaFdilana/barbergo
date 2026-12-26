@@ -55,6 +55,8 @@ ini**, atau ketik nama gerai di kolom pencarian.
    - Jam yang sudah dipesan orang lain, atau sudah lewat, tidak bisa ditekan.
    - Kalau satu hari tidak punya slot sama sekali, berarti gerai tutup atau
      kapster itu sudah penuh — coba tanggal atau kapster lain.
+   - Satu hari hanya bisa satu booking, di gerai mana pun. Tanggal bertanda
+     **dipesan** sudah ada bookingnya; batalkan dulu kalau mau pindah gerai.
 5. Periksa ringkasan pesanan, lalu tekan **Konfirmasi Pesanan**.
 
 Sistem menerbitkan **kode tiket** berbentuk `BRG-XXXXXX` beserta QR code.
@@ -72,7 +74,7 @@ memasukkan kodenya, pesanan ditandai selesai, dan kamu langsung dilayani.
 1. Buka menu **Order**.
 2. Tekan **Batalkan** pada pesanan yang dimaksud.
 
-**Batas waktunya 2 jam sebelum jadwal.** Lewat dari itu tombol batal tidak
+**Batas waktunya 1 jam sebelum jadwal.** Lewat dari itu tombol batal tidak
 berfungsi — kapster sudah menyisihkan jamnya untuk kamu. Pesanan yang sudah
 selesai atau sudah hangus juga tidak bisa dibatalkan.
 

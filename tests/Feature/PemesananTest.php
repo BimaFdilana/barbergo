@@ -76,6 +76,32 @@ class PemesananTest extends TestCase
         parent::tearDown();
     }
 
+    private function pelangganLain(): User
+    {
+        return User::create([
+            'name' => 'Citra Lestari', 'email' => 'citra@mail.test',
+            'password' => 'password', 'role' => 'customer',
+        ]);
+    }
+
+    /** Gerai kedua dengan satu kapster dan satu layanan, buka tiap hari. */
+    private function pesanDiGeraiLain(string $tanggal, string $jam): \Illuminate\Testing\TestResponse
+    {
+        $lain = Barbershop::firstOrCreate(['slug' => 'gerai-lain'], [
+            'nama' => 'Gerai Lain', 'alamat' => '-', 'lat' => 1.47, 'lng' => 102.11,
+            'buka' => '09:00:00', 'tutup' => '21:00:00', 'status' => 'aktif',
+        ]);
+        $layanan = Service::withoutGlobalScope('tenant')->firstOrCreate(
+            ['barbershop_id' => $lain->id, 'slug' => 'cukur'],
+            ['nama' => 'Cukur', 'harga' => 20000, 'durasi_menit' => 20, 'aktif' => true]);
+        Barber::withoutGlobalScope('tenant')->firstOrCreate(
+            ['barbershop_id' => $lain->id, 'nama' => 'Fikri'], ['aktif' => true]);
+
+        return $this->actingAs($this->pelanggan)->post(route('booking.store', $lain), [
+            'service_id' => $layanan->id, 'tanggal' => $tanggal, 'jam' => $jam,
+        ]);
+    }
+
     private function besok(): string
     {
         return today()->addDay()->toDateString();
@@ -172,6 +198,51 @@ class PemesananTest extends TestCase
             ->assertOk()->assertSee('Dimas Aryo libur pada tanggal ini');
     }
 
+    // ------------------------------------------- satu booking per hari
+
+    public function test_satu_hari_hanya_satu_booking_di_gerai_mana_pun(): void
+    {
+        $this->pesan()->assertSessionHasNoErrors();
+
+        $this->pesanDiGeraiLain($this->besok(), '14:00')->assertSessionHasErrors('tanggal');
+        $this->pesanDiGeraiLain($this->besok(), '18:00')->assertSessionHasErrors('tanggal');
+        $this->pesan(['jam' => '18:00'])->assertSessionHasErrors('tanggal');
+        $this->assertSame(1, Booking::withoutGlobalScope('tenant')->count());
+
+        // hari lain dan pelanggan lain tidak terpengaruh
+        $this->pesanDiGeraiLain('2026-12-25', '14:00')->assertSessionHasNoErrors();
+        $this->pelanggan = $this->pelangganLain();
+        $this->pesanDiGeraiLain($this->besok(), '18:00')->assertSessionHasNoErrors();
+    }
+
+    public function test_hanya_pembatalan_yang_mengembalikan_jatah_hari_itu(): void
+    {
+        $this->pesan();
+        $booking = Booking::withoutGlobalScope('tenant')->first();
+
+        foreach (['selesai', 'hangus'] as $status) {
+            $booking->update(['status' => $status]);
+            $this->pesanDiGeraiLain($this->besok(), '16:00')->assertSessionHasErrors('tanggal');
+        }
+
+        $booking->update(['status' => 'menunggu']);
+        $this->post(route('booking.batal', $booking))->assertSessionHas('sukses');
+        $this->pesanDiGeraiLain($this->besok(), '16:00')->assertSessionHasNoErrors();
+    }
+
+    public function test_formulir_menjelaskan_tanggal_yang_sudah_dipesan(): void
+    {
+        $this->pesan(['tanggal' => today()->toDateString(), 'jam' => '18:00']);
+        $kode = Booking::withoutGlobalScope('tenant')->first()->kode_tiket;
+
+        // hari ini dilewati, jadi formulir langsung membuka besok
+        $this->get(route('booking.create', $this->gerai))->assertViewHas('tanggal', $this->besok());
+
+        $this->get(route('booking.create', [$this->gerai, 'tanggal' => today()->toDateString()]))
+            ->assertOk()->assertSee('Kamu sudah punya booking pada tanggal ini')
+            ->assertSee(route('tiket', $kode))->assertDontSee('Pesan Sekarang');
+    }
+
     // ------------------------------------------------------- formulir
 
     public function test_formulir_membuka_hari_berikutnya_bila_slot_hari_ini_habis(): void
@@ -188,6 +259,7 @@ class PemesananTest extends TestCase
             $this->gerai, 'barber' => $this->kapsterA->id, 'tanggal' => $this->besok(), 'jam' => $jam,
         ]);
         $this->pesan(['jam' => '14:00']);
+        $this->actingAs($this->pelangganLain());
 
         $this->get($url('15:00'))->assertViewHas('jamTerpilih', '15:00');
         $this->get($url('14:00'))->assertViewHas('jamTerpilih', null);
@@ -228,6 +300,7 @@ class PemesananTest extends TestCase
     {
         $this->pesan()->assertRedirect();
 
+        $this->pelanggan = $this->pelangganLain();
         $this->pesan()->assertSessionHasErrors('jam');
 
         $this->assertSame(1, Booking::withoutGlobalScope('tenant')->count());
@@ -236,7 +309,9 @@ class PemesananTest extends TestCase
     public function test_pelanggan_lain_masih_bisa_memesan_jam_sama_dengan_kapster_berbeda(): void
     {
         $this->pesan()->assertRedirect();
-        $this->pesan(['barber_id' => $this->kapsterB->id])->assertRedirect();
+
+        $this->pelanggan = $this->pelangganLain();
+        $this->pesan(['barber_id' => $this->kapsterB->id])->assertSessionHasNoErrors();
 
         $this->assertSame(2, Booking::withoutGlobalScope('tenant')->count());
     }
@@ -322,17 +397,22 @@ class PemesananTest extends TestCase
         $this->assertSame('batal', $booking->fresh()->status);
     }
 
-    public function test_pembatalan_ditolak_kurang_dari_dua_jam_sebelum_jadwal(): void
+    public function test_pembatalan_ditutup_satu_jam_sebelum_jadwal(): void
     {
         $this->pesan(['tanggal' => today()->toDateString(), 'jam' => '15:00']);
         $booking = Booking::withoutGlobalScope('tenant')->first();
 
-        // sekarang 14.00, jadwal 15.00 — tinggal satu jam lagi
+        // jadwal 15.00: pukul 14.01 sudah terlambat, tepat pukul 14.00 masih boleh
+        Carbon::setTestNow(Carbon::parse('2026-12-23 14:01:00'));
         $this->actingAs($this->pelanggan)
             ->post(route('booking.batal', $booking))
             ->assertRedirect();
 
         $this->assertSame('menunggu', $booking->fresh()->status);
+
+        Carbon::setTestNow(Carbon::parse('2026-12-23 14:00:00'));
+        $this->post(route('booking.batal', $booking))->assertSessionHas('sukses');
+        $this->assertSame('batal', $booking->fresh()->status);
     }
 
     public function test_pembatalan_pesanan_orang_lain_ditolak(): void

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Barbershop;
+use App\Models\Booking;
 use App\Services\SlotService;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -10,6 +11,9 @@ use Illuminate\Validation\Rule;
 
 class StoreBookingRequest extends FormRequest
 {
+    public const PESAN_SUDAH_ADA = 'Kamu sudah punya booking pada tanggal itu. '
+        .'Satu hari hanya bisa satu booking, jadi pilih tanggal yang lain ya.';
+
     public function gerai(): Barbershop
     {
         return $this->route('gerai');
@@ -81,6 +85,12 @@ class StoreBookingRequest extends FormRequest
 
                 $slot = app(SlotService::class);
                 $data = $validator->validated();
+
+                if (Booking::jatahHarian($this->user()->id)->whereDate('tanggal', $data['tanggal'])->exists()) {
+                    $validator->errors()->add('tanggal', self::PESAN_SUDAH_ADA);
+
+                    return;
+                }
 
                 if (! $slot->jamOperasional($this->gerai(), \Illuminate\Support\Carbon::parse($data['tanggal']))) {
                     $validator->errors()->add('tanggal', 'Gerai tutup pada tanggal itu.');

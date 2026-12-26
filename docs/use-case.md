@@ -36,7 +36,7 @@ menunggu tidak muncul di pencarian pelanggan.
 | **Mencari barbershop terdekat** | Sistem menghitung jarak dengan Haversine dari koordinat pengguna, lalu mengurutkan dari yang terdekat | Izin lokasi (opsional — tanpa izin, daftar tetap tampil tanpa jarak) |
 | Melihat detail gerai & layanan | Melihat profil, daftar layanan beserta tarif & durasi, kapster, jam buka, dan ulasan | — |
 | Memesan jadwal potong | Memilih layanan, kapster, tanggal, dan jam yang tersedia; sistem menerbitkan kode tiket | Sudah masuk |
-| Melihat & membatalkan pesanan | Melihat riwayat pesanan; membatalkan paling lambat 2 jam sebelum jadwal | Sudah masuk, pesanan miliknya |
+| Melihat & membatalkan pesanan | Melihat riwayat pesanan; membatalkan paling lambat 1 jam sebelum jadwal | Sudah masuk, pesanan miliknya |
 | Menunjukkan kode tiket | Memperlihatkan kode atau QR ke mitra saat datang | Punya pesanan aktif |
 | Memberi ulasan & rating | Menilai 1–5 bintang dan menulis komentar | Pesanan berstatus selesai |
 

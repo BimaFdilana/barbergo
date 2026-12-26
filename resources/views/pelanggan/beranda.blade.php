@@ -53,7 +53,7 @@
         {{-- --------------------------------------------- jadwal terdekat --}}
         <section aria-labelledby="judul-mendatang">
             <h2 id="judul-mendatang" class="font-display text-xl font-bold text-[var(--text-strong)]">
-                Jadwal kamu berikutnya
+                Jadwal kamu
             </h2>
 
             @if ($mendatang->isEmpty())

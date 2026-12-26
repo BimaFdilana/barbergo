@@ -443,7 +443,7 @@ def ad_pembatalan():
           siku(L, 382, R - 103, 444, dulu="v"),
           aksi(R, 444, "Memeriksa pemilik pesanan", w=200),
           garis(R, 470, R, 498),
-          putusan(R, 546, "Status masih menunggu dan > 2 jam sebelum jadwal?",
+          putusan(R, 546, "Status masih menunggu dan > 1 jam sebelum jadwal?",
                   w=210, h=100, maks=24),
           teks(R - 113, 537, "tidak", 11, "end", MUTED, 500),
           teks(R + 9, 614, "ya", 11, "start", MUTED, 500),

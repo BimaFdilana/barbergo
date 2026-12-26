@@ -140,7 +140,9 @@
                                            : 'border-[var(--border)] bg-[var(--paper)] text-[var(--text-strong)] hover:border-gold-400') }}">
                             <span class="text-xs opacity-70">{{ $t['hari'] }}</span>
                             <span class="font-display text-lg font-bold">{{ $t['angka'] }}</span>
-                            <span class="text-xs opacity-70">{{ $t['libur'] ? 'tutup' : $t['bulan'] }}</span>
+                            <span class="text-xs {{ $terpakai->has($t['tanggal']) ? 'font-semibold' : 'opacity-70' }}">
+                                {{ $terpakai->has($t['tanggal']) ? 'dipesan' : ($t['libur'] ? 'tutup' : $t['bulan']) }}
+                            </span>
                             @if ($t['keterangan'])
                                 <span class="sr-only">{{ $t['keterangan'] }}</span>
                             @endif
@@ -176,7 +178,22 @@
             </span>
         </h2>
 
-        @if ($libur)
+        @if ($sudahAda)
+            <x-alert variant="info" class="mt-4" title="Kamu sudah punya booking pada tanggal ini">
+                <p>
+                    {{ $sudahAda->barbershop->nama }}, pukul {{ jam_format($sudahAda->jam) }}.
+                    Satu hari hanya bisa satu booking.
+                    @if ($bisaBatal)
+                        Pilih tanggal lain, atau batalkan dulu booking itu dari tiketnya.
+                    @else
+                        Pilih tanggal yang lain ya.
+                    @endif
+                </p>
+                <x-button href="{{ route('tiket', $sudahAda->kode_tiket) }}" variant="secondary" size="sm" class="mt-3">
+                    Lihat Tiket
+                </x-button>
+            </x-alert>
+        @elseif ($libur)
             <x-alert variant="warning" class="mt-4">
                 @if ($keteranganLibur)
                     Gerai tutup pada tanggal ini — {{ $keteranganLibur }}. Pilih tanggal yang lain.
@@ -236,6 +253,7 @@
     </section>
 
     {{-- ----------------------------------------------------- ringkasan --}}
+    @unless ($sudahAda)
     <section class="mt-8" aria-labelledby="ringkasan">
         <h2 id="ringkasan" class="sr-only">Ringkasan pesanan</h2>
 
@@ -293,5 +311,6 @@
             </p>
         </div>
     </section>
+    @endunless
 </form>
 @endsection

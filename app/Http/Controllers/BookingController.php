@@ -5,18 +5,20 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Barbershop;
 use App\Models\Booking;
+use App\Models\User;
 use App\Services\SlotService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class BookingController extends Controller
 {
-    /** Batas waktu pembatalan: paling lambat dua jam sebelum jadwal. */
-    public const BATAS_BATAL_JAM = 2;
+    /** Batas waktu pembatalan: paling lambat satu jam sebelum jadwal. */
+    public const BATAS_BATAL_JAM = 1;
 
     public function __construct(private readonly SlotService $slot) {}
 
@@ -43,14 +45,26 @@ class BookingController extends Controller
             : null;
 
         $tanggalTersedia = $this->slot->tanggalTersedia($gerai);
+
+        // satu hari satu booking, di gerai mana pun: tanggal yang jatahnya
+        // sudah terpakai tidak bisa dipilih lagi
+        $terpakai = Booking::jatahHarian($request->user()->id)
+            ->with('barbershop')
+            ->whereBetween('tanggal', [$tanggalTersedia->first()['tanggal'], $tanggalTersedia->last()['tanggal']])
+            ->orderBy('jam')->get()
+            ->keyBy(fn ($b) => $b->tanggal->toDateString());
         $tanggal = $tanggalTersedia->firstWhere('tanggal', $request->query('tanggal'))
             // hari pertama yang jamnya masih ada: malam hari, slot hari ini sudah habis
-            ?? $tanggalTersedia->first(fn ($t) => ! $t['libur'] && $this->slot
+            ?? $tanggalTersedia->first(fn ($t) => ! $t['libur'] && ! $terpakai->has($t['tanggal']) && $this->slot
                 ->slot($gerai, Carbon::parse($t['tanggal']), $kapsterId)->contains('tersedia', true))
             ?? $tanggalTersedia->first(fn ($t) => ! $t['libur'])
             ?? $tanggalTersedia->first();
 
-        $slotJam = $this->slot->slot($gerai, Carbon::parse($tanggal['tanggal']), $kapsterId);
+        $sudahAda = $terpakai->get($tanggal['tanggal']);
+
+        $slotJam = $sudahAda
+            ? collect()
+            : $this->slot->slot($gerai, Carbon::parse($tanggal['tanggal']), $kapsterId);
 
         // jam yang sudah dipilih dipertahankan selama masih kosong pada pilihan baru
         $jam = old('jam', $request->query('jam'));
@@ -63,6 +77,9 @@ class BookingController extends Controller
             'terpilih'        => $terpilih,
             'kapsterId'       => $kapsterId,
             'tanggalTersedia' => $tanggalTersedia,
+            'terpakai'        => $terpakai,
+            'sudahAda'        => $sudahAda,
+            'bisaBatal'       => $sudahAda && $this->bisaDibatalkan($sudahAda),
             'tanggal'         => $tanggal['tanggal'],
             'libur'           => $tanggal['libur'],
             // alasan tutup, bila gerai menandai tanggal ini sebagai hari libur
@@ -78,6 +95,14 @@ class BookingController extends Controller
 
         try {
             $booking = DB::transaction(function () use ($data, $gerai) {
+                // akun dikunci supaya dua pesanan yang dikirim bersamaan (dua tab,
+                // dua gerai) tidak sama-sama lolos dari batas satu booking per hari
+                User::lockForUpdate()->findOrFail(auth()->id());
+
+                if (Booking::jatahHarian(auth()->id())->whereDate('tanggal', $data['tanggal'])->exists()) {
+                    throw ValidationException::withMessages(['tanggal' => StoreBookingRequest::PESAN_SUDAH_ADA]);
+                }
+
                 // kapster ditentukan di dalam transaksi supaya pilihan otomatis
                 // memakai keadaan terbaru, bukan keadaan saat halaman dibuka
                 $barberId = $data['barber_id']
@@ -166,7 +191,7 @@ class BookingController extends Controller
             return false;
         }
 
-        return now()->lessThan(
+        return now()->lessThanOrEqualTo(
             $booking->tanggal->copy()
                 ->setTimeFromTimeString($booking->jam)
                 ->subHours(self::BATAS_BATAL_JAM)

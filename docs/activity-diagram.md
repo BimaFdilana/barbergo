@@ -69,7 +69,7 @@ Alur inti skripsi. Yang perlu diperhatikan:
 ![Activity diagram pembatalan](diagrams/activity-pembatalan.svg)
 
 - **Dua syarat harus terpenuhi**: status masih `menunggu`, dan masih lebih dari
-  2 jam sebelum jadwal. Batas waktu itu melindungi mitra — kapster yang sudah
+  1 jam sebelum jadwal. Batas waktu itu melindungi mitra — kapster yang sudah
   menyisihkan jamnya tidak kehilangan slot di menit terakhir.
 - **Kepemilikan diperiksa di server**, bukan hanya disembunyikan di tampilan.
   Menebak ID pesanan orang lain tetap ditolak.
