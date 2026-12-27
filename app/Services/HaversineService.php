@@ -9,7 +9,7 @@ namespace App\Services;
  * supaya pengurutan dan pembatasan radius dikerjakan database. Kelas ini
  * dipakai untuk kebutuhan di luar query: menghitung satu pasang titik,
  * memverifikasi hasil query, dan menampilkan rincian langkah perhitungan
- * di panel developer.
+ * di panel super admin.
  *
  * Rumus:
  *   Δφ = φ₂ − φ₁
@@ -76,7 +76,7 @@ class HaversineService
     /**
      * Seluruh nilai antara, termasuk derajat asal dan tiap suku rumusnya.
      *
-     * Isi panel developer. Dipisah dari `rincian()` supaya pencarian biasa tidak
+     * Isi panel super admin. Dipisah dari `rincian()` supaya pencarian biasa tidak
      * ikut menghitung angka yang tidak pernah ditampilkannya.
      *
      * @return array<string, float>

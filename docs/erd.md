@@ -123,14 +123,14 @@ Kolomnya boleh kosong, dan kosong berarti kapster mengikuti jam gerai.
 
 ### `users`
 
-Akun seluruh peran. Kolom role memisahkan superadmin / developer / owner / customer; barbershop_id hanya terisi untuk owner.
+Akun seluruh peran. Kolom role memisahkan superadmin / owner / customer; barbershop_id hanya terisi untuk owner.
 
 | Kolom | Tipe | Null | Kunci | Default |
 |---|---|---|---|---|
 | `id` | bigint unsigned | tidak | PK | — |
 | `name` | varchar(255) | tidak |  | — |
 | `email` | varchar(255) | tidak | Unique | — |
-| `role` | enum('superadmin','developer','owner','customer') | tidak | FK/Index | customer |
+| `role` | enum('superadmin','owner','customer') | tidak | FK/Index | customer |
 | `telp` | varchar(25) | ya |  | — |
 | `barbershop_id` | bigint unsigned | ya | FK/Index | — |
 | `avatar` | varchar(255) | ya |  | — |

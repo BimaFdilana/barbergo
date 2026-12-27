@@ -7,8 +7,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Panel developer: rincian perhitungan Haversine dan pembatasan aksesnya. */
-class DeveloperTest extends TestCase
+/** Rincian perhitungan Haversine di panel super admin dan pembatasan aksesnya. */
+class PanelHaversineTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -37,40 +37,36 @@ class DeveloperTest extends TestCase
         ]);
     }
 
-    public function test_developer_masuk_ke_panel_perhitungan(): void
+    public function test_super_admin_membuka_perhitungan_dari_menu_panelnya(): void
     {
-        $this->akun('developer');
-
-        $this->post(route('masuk'), ['email' => 'developer@uji.test', 'password' => 'password'])
-            ->assertRedirect(route('dev.haversine'));
+        $this->actingAs($this->akun('superadmin'))->get(route('super.dashboard'))->assertOk()
+            ->assertSee('href="'.route('super.haversine').'"', false)
+            ->assertSee('href="'.route('super.validasi').'"', false);
     }
 
-    public function test_peran_lain_tidak_bisa_membuka_panel_developer(): void
+    public function test_peran_lain_tidak_bisa_membuka_perhitungan(): void
     {
-        $this->get(route('dev.haversine'))->assertRedirect(route('masuk'));
+        $this->get(route('super.haversine'))->assertRedirect(route('masuk'));
 
-        foreach (['customer' => 'beranda', 'owner' => 'admin.dashboard', 'superadmin' => 'super.dashboard'] as $peran => $rumah) {
+        foreach (['customer' => 'beranda', 'owner' => 'admin.dashboard'] as $peran => $rumah) {
             $akun = $this->akun($peran);
 
-            foreach (['dev.haversine', 'dev.validasi'] as $rute) {
+            foreach (['super.haversine', 'super.validasi'] as $rute) {
                 $this->actingAs($akun)->get(route($rute))->assertRedirect(route($rumah));
             }
         }
     }
 
-    public function test_developer_tidak_bisa_membuka_panel_lain(): void
+    public function test_peran_hanya_tiga(): void
     {
-        $dev = $this->akun('developer');
-
-        foreach (['admin.dashboard', 'super.dashboard', 'beranda'] as $rute) {
-            $this->actingAs($dev)->get(route($rute))->assertRedirect(route('dev.haversine'));
-        }
+        $this->assertSame(['superadmin', 'owner', 'customer'], array_keys(User::ROLE_META));
+        $this->assertSame("enum('superadmin','owner','customer')", \Schema::getColumnType('users', 'role', true));
     }
 
     public function test_rincian_menampilkan_seluruh_langkah_dan_sama_dengan_sql(): void
     {
-        $r = $this->actingAs($this->akun('developer'))
-            ->get(route('dev.haversine', [...self::ACUAN, 'radius' => 5, 'gerai' => 'hai-barber']))
+        $r = $this->actingAs($this->akun('superadmin'))
+            ->get(route('super.haversine', [...self::ACUAN, 'radius' => 5, 'gerai' => 'hai-barber']))
             ->assertOk();
 
         foreach (['Δφ = φ₂ − φ₁', 'sin²(Δλ/2)', 'cos φ₁', '√(1−a)', 'd (kueri MySQL)', 'Langkah lengkap: Hai Barbershop'] as $teks) {
@@ -84,26 +80,18 @@ class DeveloperTest extends TestCase
 
     public function test_koordinat_ngawur_ditolak(): void
     {
-        $this->actingAs($this->akun('developer'))
-            ->get(route('dev.haversine', ['lat' => 999, 'lng' => 102]))
+        $this->actingAs($this->akun('superadmin'))
+            ->get(route('super.haversine', ['lat' => 999, 'lng' => 102]))
             ->assertSessionHasErrors('lat');
     }
 
     public function test_halaman_validasi_dan_panel_tanpa_gerai_tetap_terbuka(): void
     {
-        $dev = $this->akun('developer');
-        $this->actingAs($dev)->get(route('dev.validasi'))->assertOk()->assertSee('4,262');
+        $admin = $this->akun('superadmin');
+        $this->actingAs($admin)->get(route('super.validasi'))->assertOk()->assertSee('4,262');
 
         Barbershop::query()->delete();
-        $this->actingAs($dev)->get(route('dev.haversine'))->assertOk()->assertSee('Belum ada gerai aktif');
-    }
-
-    public function test_developer_muncul_di_daftar_pengguna_super_admin(): void
-    {
-        $this->akun('developer');
-
-        $this->actingAs($this->akun('superadmin'))->get(route('super.pengguna', ['peran' => 'developer']))
-            ->assertOk()->assertSee('developer@uji.test');
+        $this->actingAs($admin)->get(route('super.haversine'))->assertOk()->assertSee('Belum ada gerai aktif');
     }
 
     public function test_navigasi_bawah_hanya_untuk_pelanggan(): void

@@ -1,4 +1,4 @@
-@extends('layouts.developer')
+@extends('layouts.super')
 
 @section('judul', 'Perhitungan Haversine — '.config('app.name'))
 @section('judul-halaman', 'Perhitungan Haversine')
@@ -24,7 +24,7 @@
         'gambar' => asset($h['gerai']->logo),
         'harga'  => $n($h['langkah']['d'], 6).' km',
         'jarak'  => $h['gerai']->jarak_format,
-        'url'    => route('dev.haversine', [...$dasar, 'gerai' => $h['gerai']->slug]).'#langkah',
+        'url'    => route('super.haversine', [...$dasar, 'gerai' => $h['gerai']->slug]).'#langkah',
     ])->values();
 
     $kartu = 'rounded-2xl border border-[var(--border)] bg-[var(--paper)]';
@@ -70,7 +70,7 @@
             <x-button type="submit" class="w-full">Hitung ulang</x-button>
             <div class="grid grid-cols-2 gap-2">
                 <x-button type="button" variant="secondary" size="sm" x-on:click="lokasiSaya()">Lokasi saya</x-button>
-                <x-button href="{{ route('dev.haversine', [...$acuan, 'radius' => $radius]) }}" variant="secondary" size="sm">Titik acuan</x-button>
+                <x-button href="{{ route('super.haversine', [...$acuan, 'radius' => $radius]) }}" variant="secondary" size="sm">Titik acuan</x-button>
             </div>
             <p x-show="galat" x-cloak x-text="galat" role="alert" class="text-sm text-[var(--status-warning)]"></p>
         </form>
@@ -135,7 +135,7 @@ bujur    {{ $kord($kotak['lngMin']) }}  sampai  {{ $kord($kotak['lngMax']) }}</p
                         @php $l = $h['langkah']; $aktif = $h['gerai']->is($pilih['gerai']); @endphp
                         <tr class="border-b border-[var(--border)] last:border-0 {{ $aktif ? 'bg-gold-500/10' : '' }}">
                             <th scope="row" class="px-4 py-3 text-left font-medium">
-                                <a href="{{ route('dev.haversine', [...$dasar, 'gerai' => $h['gerai']->slug]) }}#langkah"
+                                <a href="{{ route('super.haversine', [...$dasar, 'gerai' => $h['gerai']->slug]) }}#langkah"
                                    @if ($aktif) aria-current="true" @endif
                                    class="-my-1 inline-block py-1 text-[var(--text-strong)] underline decoration-gold-500 underline-offset-4 hover:text-gold-600">
                                     {{ $h['gerai']->nama }}

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\KeuanganController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Super\DashboardController as SuperDashboardController;
+use App\Http\Controllers\Super\HaversineController;
 use App\Http\Controllers\Super\MitraController;
 use App\Http\Controllers\Super\PenggunaController;
 use App\Http\Controllers\Super\PetaController;
@@ -18,7 +19,6 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BarbershopController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CustomerController;
-use App\Http\Controllers\Developer\HaversineController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
@@ -148,16 +148,8 @@ Route::prefix('super')->name('super.')
 
         Route::get('/peta', PetaController::class)->name('peta');
         Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
-    });
 
-/*
-|--------------------------------------------------------------------------
-| Panel developer (rincian Algoritma Haversine)
-|--------------------------------------------------------------------------
-*/
-Route::prefix('developer')->name('dev.')
-    ->middleware(['auth', 'role:developer'])
-    ->group(function () {
-        Route::get('/', [HaversineController::class, 'index'])->name('haversine');
-        Route::get('/validasi', [HaversineController::class, 'validasi'])->name('validasi');
+        // rincian Algoritma Haversine
+        Route::get('/haversine', [HaversineController::class, 'index'])->name('haversine');
+        Route::get('/haversine/validasi', [HaversineController::class, 'validasi'])->name('validasi');
     });

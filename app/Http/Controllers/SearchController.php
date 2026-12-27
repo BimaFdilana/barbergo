@@ -11,7 +11,7 @@ use Illuminate\View\View;
  *
  * Jarak dihitung di SQL lewat `Barbershop::nearest()` supaya pengurutan dan
  * pembatasan radius dikerjakan database. Rincian langkah perhitungannya tidak
- * ditampilkan di sini; itu bagian panel developer.
+ * ditampilkan di sini; itu bagian panel super admin.
  */
 class SearchController extends Controller
 {

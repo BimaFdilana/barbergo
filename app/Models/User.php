@@ -22,12 +22,10 @@ class User extends Authenticatable
     public const ROLE_SUPERADMIN = 'superadmin';
     public const ROLE_OWNER      = 'owner';
     public const ROLE_CUSTOMER   = 'customer';
-    public const ROLE_DEVELOPER  = 'developer';
 
     /** Label dan warna lencana tiap peran; urutannya dipakai di daftar pengguna. */
     public const ROLE_META = [
         self::ROLE_SUPERADMIN => ['label' => 'Super admin', 'variant' => 'info'],
-        self::ROLE_DEVELOPER  => ['label' => 'Developer',   'variant' => 'warning'],
         self::ROLE_OWNER      => ['label' => 'Pemilik',     'variant' => 'good'],
         self::ROLE_CUSTOMER   => ['label' => 'Pelanggan',   'variant' => 'neutral'],
     ];
@@ -75,11 +73,6 @@ class User extends Authenticatable
         return $this->role === self::ROLE_CUSTOMER;
     }
 
-    public function isDeveloper(): bool
-    {
-        return $this->role === self::ROLE_DEVELOPER;
-    }
-
     /**
      * Halaman utama sesuai peran. Dipakai saat masuk dan saat middleware peran
      * memantulkan akun yang salah alamat, supaya keduanya tidak bisa berbeda.
@@ -89,7 +82,6 @@ class User extends Authenticatable
         return match ($this->role) {
             self::ROLE_OWNER      => route('admin.dashboard'),
             self::ROLE_SUPERADMIN => route('super.dashboard'),
-            self::ROLE_DEVELOPER  => route('dev.haversine'),
             default               => route('beranda'),
         };
     }

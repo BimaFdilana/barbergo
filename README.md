@@ -31,7 +31,7 @@ Barbershop Terdekat pada Sistem Booking Online Berbasis Web"*.
 **205 test lulus** (835 assertion) — Haversine (SQL & PHP), pencarian, slot & pemesanan,
 pembatalan, ulasan, isolasi tenant, agregasi dashboard, validasi tiket,
 CRUD layanan & kapster, jam operasional, hari libur, buku kas, laba rugi,
-ekspor PDF & Excel, verifikasi mitra, batas peran super admin dan developer, 41 kasus
+ekspor PDF & Excel, verifikasi mitra, batas peran super admin, 41 kasus
 black box, serta kerangka halaman dan halaman galat.
 
 Rincian lengkap: [docs/TODO.md](docs/TODO.md)

@@ -16,7 +16,6 @@
 | **Calon Mitra** | Pemilik barbershop yang belum terdaftar | Daftar lewat halaman Daftar Jadi Mitra |
 | **Mitra** | Pemilik barbershop yang sudah diverifikasi | Akunnya dibuat saat mendaftar, aktif setelah disetujui |
 | **Super Admin** | Pengelola platform | Akun dibuat lewat seeder, tidak ada pendaftaran publik |
-| **Developer** | Pengembang / penguji algoritma | Akun dibuat lewat seeder, tidak ada pendaftaran publik |
 
 **Calon Mitra dan Mitra adalah orang yang sama pada waktu yang berbeda.**
 Dipisah di diagram karena hak aksesnya berbeda: sebelum diverifikasi ia hanya
@@ -60,16 +59,11 @@ menunggu tidak muncul di pencarian pelanggan.
 | Membekukan / mengaktifkan gerai | Menghentikan sementara gerai bermasalah tanpa menghapus datanya |
 | Mengelola pengguna | Melihat daftar seluruh pengguna dan perannya |
 | Melihat statistik platform | Jumlah gerai, pengguna, booking, dan omzet lintas gerai; peta sebaran mitra |
-
-### Developer
-
-| Use case | Deskripsi |
-|---|---|
 | **Memeriksa perhitungan Haversine** | Menentukan titik asal dan radius, lalu melihat tiap langkah rumus, hasil saringan, dan kueri SQL-nya |
 | Memvalidasi hasil sistem | Membandingkan jarak sistem dengan hitungan manual di proposal |
 
-Aktor ini belum digambar di diagram; rincian perhitungan sengaja hanya terbuka
-untuk akun ini, tidak untuk pelanggan maupun mitra.
+Dua use case Haversine belum digambar di diagram; rincian perhitungan sengaja
+hanya terbuka untuk super admin, tidak untuk pelanggan maupun mitra.
 
 ---
 

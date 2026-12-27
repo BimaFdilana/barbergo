@@ -1,7 +1,7 @@
-@extends('layouts.developer')
+@extends('layouts.super')
 
 @section('judul', 'Validasi Haversine — '.config('app.name'))
-@section('judul-halaman', 'Validasi')
+@section('judul-halaman', 'Validasi jarak')
 @section('subjudul', 'Hasil sistem dibanding hitungan manual')
 
 @section('konten')
@@ -69,5 +69,5 @@ d = R · c</pre>
     </dl>
 </section>
 
-<x-button href="{{ route('dev.haversine', $acuan) }}" class="mt-5">Buka langkah perhitungannya</x-button>
+<x-button href="{{ route('super.haversine', $acuan) }}" class="mt-5">Buka langkah perhitungannya</x-button>
 @endsection

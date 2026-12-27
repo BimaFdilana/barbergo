@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Developer;
+namespace App\Http\Controllers\Super;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CariBarbershopRequest;
@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /**
- * Panel developer: membuka seluruh isi perhitungan Haversine.
+ * Membuka seluruh isi perhitungan Haversine untuk super admin.
  *
  * Halaman pencarian hanya menampilkan jarak akhirnya. Di sini titik asal dan
  * radius bisa diganti-ganti, lalu setiap nilai antara, hasil saringan kotak
@@ -57,7 +57,7 @@ class HaversineController extends Controller
         $lolos     = (clone $pencarian)->pluck('id');
         $hasil     = $this->hitungSemua($titik, $kotak, $lolos);
 
-        return view('developer.haversine', [
+        return view('super.haversine', [
             'titik'         => $titik,
             'radius'        => $radius,
             'kotak'         => $kotak,
@@ -84,7 +84,7 @@ class HaversineController extends Controller
             ];
         });
 
-        return view('developer.validasi', ['baris' => $baris, 'acuan' => self::ACUAN]);
+        return view('super.validasi', ['baris' => $baris, 'acuan' => self::ACUAN]);
     }
 
     /**

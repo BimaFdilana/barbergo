@@ -34,7 +34,7 @@ class PenggunaController extends Controller
             ->when($cari !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('name', 'like', '%'.$cari.'%')
                 ->orWhere('email', 'like', '%'.$cari.'%')))
-            ->orderByRaw("FIELD(role, 'superadmin', 'developer', 'owner', 'customer')")
+            ->orderByRaw("FIELD(role, 'superadmin', 'owner', 'customer')")
             ->orderBy('name')
             ->paginate(20)->withQueryString();
 

@@ -10,7 +10,7 @@ Berkas terkait:
 |---|---|
 | [`app/Services/HaversineService.php`](../app/Services/HaversineService.php) | Implementasi PHP + rincian tiap langkah |
 | [`app/Models/Barbershop.php`](../app/Models/Barbershop.php) | `scopeNearest()` — versi SQL yang dipakai pencarian |
-| [`app/Http/Controllers/Developer/HaversineController.php`](../app/Http/Controllers/Developer/HaversineController.php) | Panel developer: seluruh langkah, saringan radius, dan kueri untuk titik mana pun |
+| [`app/Http/Controllers/Super/HaversineController.php`](../app/Http/Controllers/Super/HaversineController.php) | Panel super admin: seluruh langkah, saringan radius, dan kueri untuk titik mana pun |
 | [`tests/Feature/HaversineTest.php`](../tests/Feature/HaversineTest.php) | Pembuktian otomatis: sistem vs hitungan manual |
 
 ---

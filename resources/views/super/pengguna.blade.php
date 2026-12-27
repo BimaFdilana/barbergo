@@ -22,7 +22,6 @@
             'customer'   => 'Pelanggan ('.number_format($jumlah['customer'] ?? 0, 0, ',', '.').')',
             'owner'      => 'Pemilik ('.($jumlah['owner'] ?? 0).')',
             'superadmin' => 'Super admin ('.($jumlah['superadmin'] ?? 0).')',
-            'developer'  => 'Developer ('.($jumlah['developer'] ?? 0).')',
         ] as $nilai => $teks)
             <label class="cursor-pointer">
                 <input type="radio" name="peran" value="{{ $nilai }}" class="peer sr-only"

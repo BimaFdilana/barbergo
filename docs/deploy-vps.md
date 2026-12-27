@@ -177,7 +177,7 @@ tidak jalan.
 - [ ] `https://barbergo.artitechlabs.com/.env` → 404
 - [ ] Alamat ngawur → halaman 404 BarberGo, bukan layar galat Laravel
 - [ ] Di HP: Cari → Gunakan lokasi saya → jarak tampil
-- [ ] Masuk sebagai owner, customer, developer, dan super admin memakai `SANDI_DEMO`
+- [ ] Masuk sebagai owner, customer, dan super admin memakai `SANDI_DEMO`
 - [ ] Halaman masuk **tidak** menampilkan kotak "Akun demo"
 - [ ] Pesan satu jadwal, lalu tandai selesai dari panel owner
 - [ ] Unggah foto kapster dan unduh laporan PDF

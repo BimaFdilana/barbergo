@@ -488,7 +488,7 @@ sungguhan dimatikan: tetap tampil utuh dan tidak membocorkan pesan galat saat
 - [x] Halaman Cari: daftar di kiri, peta penuh di kanan, penanda berfoto (logo bila belum ada foto), lingkaran radius
 - [x] Halaman Tentang dirancang ulang
 - [x] Navigasi bawah pelanggan: Beranda, Cari, Order
-- [x] Rincian Haversine dicabut dari halaman Cari, dipindah ke akun developer
+- [x] Rincian Haversine dicabut dari halaman Cari, dipindah ke panel super admin
 - [x] Kotak pembatas memakai jari-jari bumi yang sama dengan rumus jarak
 
 ---

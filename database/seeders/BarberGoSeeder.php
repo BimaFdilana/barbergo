@@ -172,7 +172,6 @@ class BarberGoSeeder extends Seeder
 
         $this->liburContoh($now);
         $this->mitraMenunggu($now, $password);
-        $this->akunDeveloper($now, $password);
 
         $this->ringkasan();
     }
@@ -309,23 +308,6 @@ class BarberGoSeeder extends Seeder
         $this->command?->getOutput()->writeln(
             sprintf('  <fg=green>✓</> %-16s %s baris', $tabel, number_format($total, 0, ',', '.'))
         );
-    }
-
-    /**
-     * Akun developer: hanya membuka panel perhitungan Haversine. Dibuat di sini,
-     * bukan lewat form pendaftaran — tidak ada jalan mendaftar sebagai developer.
-     */
-    private function akunDeveloper($now, string $password): void
-    {
-        DB::table('users')->insert([
-            'name'              => 'Developer BarberGo',
-            'email'             => 'developer@barbergo.test',
-            'email_verified_at' => $now,
-            'password'          => $password,
-            'role'              => 'developer',
-            'created_at'        => $now,
-            'updated_at'        => $now,
-        ]);
     }
 
     private function ringkasan(): void

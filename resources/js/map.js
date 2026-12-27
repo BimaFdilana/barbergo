@@ -122,8 +122,8 @@ function isiPopup(g) {
 /**
  * Peta hasil: posisi pengguna, lingkaran radius, dan satu penanda per gerai.
  *
- * Dipakai tiga halaman — pencarian, peta sebaran super admin, dan panel
- * developer. Bentuk penandanya mengikuti data: gerai yang membawa `gambar`
+ * Dipakai tiga halaman — pencarian, peta sebaran, dan perhitungan Haversine
+ * super admin. Bentuk penandanya mengikuti data: gerai yang membawa `gambar`
  * digambar sebagai bingkai logo, selebihnya sebagai bulatan.
  *
  * @param {object}   o

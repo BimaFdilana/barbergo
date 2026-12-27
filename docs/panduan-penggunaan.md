@@ -261,12 +261,11 @@ Menu **Pengguna** menampilkan seluruh akun beserta perannya. Akun **tidak bisa
 dihapus** dari sini — menghapus pengguna akan memutus pesanan dan ulasan yang
 sudah ada. Untuk menangani penyalahgunaan, bekukan gerainya.
 
-### 3.5 Panel developer
+### 3.5 Perhitungan Haversine
 
-Masuk dengan akun developer untuk membuka rincian Haversine. Menu
-**Perhitungan** menerima titik asal dan radius apa pun (isi angkanya, ketuk
+Menu **Haversine** menerima titik asal dan radius apa pun (isi angkanya, ketuk
 peta, atau geser titik biru), lalu menampilkan hasil saringan, nilai semua
-gerai, langkah lengkap per gerai, dan kueri SQL-nya. Menu **Validasi**
+gerai, langkah lengkap per gerai, dan kueri SQL-nya. Menu **Validasi jarak**
 membandingkan hasil sistem dengan hitungan manual.
 
 ---
@@ -277,8 +276,7 @@ Kata sandi seluruh akun demo: **`password`**
 
 | Peran | Email | Untuk mendemokan |
 |---|---|---|
-| **Super Admin** | `admin@barbergo.test` | Verifikasi mitra, statistik platform, peta sebaran |
-| **Developer** | `developer@barbergo.test` | Rincian lengkap perhitungan Haversine, validasi hitungan manual |
+| **Super Admin** | `admin@barbergo.test` | Verifikasi mitra, statistik platform, peta sebaran, rincian perhitungan Haversine |
 | **Mitra — gerai teramai** | `owner.razor@barbergo.test` | Dashboard penuh data, validasi tiket, keuangan |
 | Mitra — gerai lain | `owner.disini@barbergo.test` | Isolasi data antar gerai |
 | **Mitra — menunggu verifikasi** | `owner.guntingemas@barbergo.test` | Tampilan panel saat gerai belum disetujui |
