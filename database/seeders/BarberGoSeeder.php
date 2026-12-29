@@ -208,7 +208,7 @@ class BarberGoSeeder extends Seeder
         Booking::withoutGlobalScope('tenant')->with('service')
             ->where('status', 'menunggu')
             ->whereDate('tanggal', '<', today()->subDay())
-            ->get()->each->tandaiSelesai();
+            ->get()->each(fn (Booking $b) => $b->tandaiSelesai($b->tanggal));
     }
 
     /**

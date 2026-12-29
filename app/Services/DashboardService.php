@@ -117,7 +117,8 @@ class DashboardService
                 'nilai'     => rupiah($pendapatanHariIni),
                 'mentah'    => $pendapatanHariIni,
                 'delta'     => $this->delta($pendapatanHariIni, $pendapatanKemarin),
-                'bandingan' => 'vs kemarin',
+                // dari nol tidak ada persentase kenaikan yang bisa dihitung
+                'bandingan' => $pendapatanKemarin === 0 && $pendapatanHariIni > 0 ? 'kemarin '.rupiah(0) : 'vs kemarin',
                 'sparkline' => $this->sparklinePendapatan(),
             ],
             'booking' => [

@@ -371,6 +371,42 @@ class DashboardTest extends TestCase
         $this->assertTrue($transaksi->otomatis);
     }
 
+    public function test_tiket_kemarin_yang_diselesaikan_hari_ini_masuk_pendapatan_hari_ini(): void
+    {
+        $lewatKasir = $this->buatBooking(['status' => 'menunggu', 'tanggal' => today()->subDays(3), 'harga' => 24_000]);
+        $lewatDaftar = $this->buatBooking(['status' => 'menunggu', 'tanggal' => today()->subDay(), 'harga' => 30_000]);
+        $this->actingAs($this->pemilik);
+
+        $this->post(route('admin.validasi.selesai', $lewatKasir));
+        $this->assertSame(24_000, $this->dashboard()->kpi()['pendapatan']['mentah']);
+
+        $this->patch(route('admin.booking.status', $lewatDaftar), ['status' => 'selesai']);
+        $this->assertSame(54_000, $this->dashboard()->kpi()['pendapatan']['mentah']);
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee(['Rp 54.000', 'kemarin Rp 0']);
+        $this->assertSame(54_000, last($this->dashboard()->kpi()['pendapatan']['sparkline']));
+    }
+
+    public function test_pemberitahuan_panel_hanya_muncul_sekali(): void
+    {
+        $admin = User::create(['name' => 'Admin', 'email' => 'admin@uji.test', 'password' => 'password', 'role' => 'superadmin']);
+
+        foreach ([
+            [$this->pemilik, route('admin.dashboard')],
+            [$this->pemilik, route('admin.booking')],
+            [$this->pemilik, route('admin.layanan.index')],
+            [$this->pemilik, route('admin.kapster.index')],
+            [$this->pemilik, route('admin.jadwal')],
+            [$this->pemilik, route('admin.keuangan')],
+            [$this->pemilik, route('admin.keuangan.create')],
+            [$admin, route('super.dashboard')],
+            [$admin, route('super.mitra')],
+            [$admin, route('super.mitra.show', $this->gerai)],
+        ] as [$akun, $url]) {
+            $html = $this->actingAs($akun)->withSession(['sukses' => 'Pesan uji tunggal.'])->get($url)->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, 'Pesan uji tunggal.'), $url);
+        }
+    }
+
     public function test_tiket_yang_sudah_selesai_tidak_dicatat_dua_kali(): void
     {
         $booking = $this->buatBooking(['harga' => 72_000]);

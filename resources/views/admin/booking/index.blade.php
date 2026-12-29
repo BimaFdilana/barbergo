@@ -14,8 +14,6 @@
     $tersaring = $saringan['cari'] !== '' || $saringan['tanggal'] || $saringan['kapster'];
 @endphp
 
-<x-flash />
-
 <form method="GET" class="rounded-2xl border border-[var(--border)] bg-[var(--paper)] p-4">
     <input type="hidden" name="status" value="{{ $saringan['status'] }}">
 

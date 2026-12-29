@@ -81,7 +81,7 @@ class BookingController extends Controller
             }
 
             return back()->with('sukses', "Tiket {$booking->kode_tiket} ".match ($tujuan) {
-                'selesai' => 'ditandai selesai. '.rupiah($booking->harga).' tercatat sebagai pemasukan.',
+                'selesai' => 'ditandai selesai. '.rupiah($booking->harga).' tercatat sebagai pemasukan hari ini.',
                 'batal'   => 'dibatalkan. Slotnya bisa dipesan lagi.',
                 'hangus'  => 'ditandai tidak datang.',
             });

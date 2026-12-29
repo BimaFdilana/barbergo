@@ -6,8 +6,6 @@
 
 @section('konten')
 
-<x-flash />
-
 <form method="GET" class="flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border)]
                           bg-[var(--paper)] p-4">
     <div class="min-w-50 flex-1">

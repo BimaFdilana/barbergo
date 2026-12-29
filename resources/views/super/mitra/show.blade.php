@@ -10,8 +10,6 @@
 
 @section('konten')
 
-<x-flash />
-
 @if ($mitra->catatan_admin && in_array($mitra->status, ['ditolak', 'nonaktif'], true))
     <x-alert variant="warning" class="mb-4">
         <strong>Catatan keputusan:</strong> {{ $mitra->catatan_admin }}

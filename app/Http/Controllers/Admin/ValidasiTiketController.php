@@ -58,7 +58,7 @@ class ValidasiTiketController extends Controller
         $booking->tandaiSelesai();
 
         return back()->with('sukses', "Tiket {$booking->kode_tiket} ditandai selesai. "
-            .rupiah($booking->harga).' tercatat sebagai pemasukan.');
+            .rupiah($booking->harga).' tercatat sebagai pemasukan hari ini.');
     }
 
     private function milikGerai(Request $request)

@@ -163,8 +163,12 @@ class Booking extends Model
      *
      * Inilah yang membuat laporan keuangan benar-benar otomatis: tanpa ini
      * admin harus mengetik ulang tiap transaksi secara manual.
+     *
+     * Pemasukannya masuk ke hari tiket diselesaikan, bukan hari jadwalnya:
+     * tiket kemarin yang baru diselesaikan sekarang harus terlihat di
+     * pendapatan hari ini. `$diterima` hanya untuk mengisi riwayat contoh.
      */
-    public function tandaiSelesai(): void
+    public function tandaiSelesai(?Carbon $diterima = null): void
     {
         if ($this->status === 'selesai') {
             return;
@@ -183,7 +187,7 @@ class Booking extends Model
                 'kategori'      => 'Layanan',
                 'deskripsi'     => ($this->service?->nama ?? 'Layanan')." — tiket {$this->kode_tiket}",
                 'nominal'       => $this->harga,
-                'tanggal'       => $this->tanggal,
+                'tanggal'       => $diterima ?? today(),
                 'otomatis'      => true,
             ]
         );

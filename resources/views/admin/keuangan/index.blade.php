@@ -19,8 +19,6 @@
 
 @section('konten')
 
-<x-flash />
-
 @include('admin.keuangan.partials.penyaring')
 
 {{-- ringkasan: tiga angka periode ini, plus saldo kas sepanjang masa --}}

@@ -16,8 +16,6 @@
     @csrf
     @unless ($baru) @method('PUT') @endunless
 
-    <x-flash />
-
     @if ($errors->any())
         <x-alert variant="critical" class="mb-4">
             Ada {{ $errors->count() }} isian yang perlu diperbaiki.

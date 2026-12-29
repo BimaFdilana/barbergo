@@ -209,7 +209,7 @@ pelanggan, tanggal, atau kapster.
 
 | Tombol | Kapan muncul | Akibatnya |
 |---|---|---|
-| Selesai | Mulai hari jadwalnya | Harga tercatat sebagai pemasukan |
+| Selesai | Mulai hari jadwalnya | Harga tercatat sebagai pemasukan di hari tiket diselesaikan |
 | Batalkan | Sebelum jamnya lewat | Slot dibuka lagi untuk pelanggan lain |
 | Tidak datang | Setelah jamnya lewat | Status menjadi Hangus, tanpa pemasukan |
 
