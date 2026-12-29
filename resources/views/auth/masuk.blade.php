@@ -47,7 +47,7 @@
             @enderror
         </div>
 
-        <label class="-my-1 flex w-fit cursor-pointer items-center gap-2.5 py-1 text-sm text-[var(--text)]">
+        <label class="flex w-fit cursor-pointer items-center gap-2.5 text-sm text-[var(--text)]">
             <input type="checkbox" name="ingat" value="1"
                    class="size-5 rounded border-[var(--border)] accent-[var(--gold-600)]">
             Ingat saya di perangkat ini
@@ -55,25 +55,4 @@
 
         <x-button type="submit" size="lg" class="w-full">Masuk</x-button>
     </form>
-
-    {{-- jangan pernah tampil di server: siapa pun bisa membacanya --}}
-    @unless (app()->isProduction())
-    <div class="mt-8 rounded-xl border border-[var(--border)] bg-[var(--paper)] p-4">
-        <p class="text-sm font-semibold text-[var(--text-strong)]">Akun demo</p>
-        <dl class="mt-2 space-y-1 text-sm text-[var(--text-muted)]">
-            <div class="flex gap-2">
-                <dt class="w-20 shrink-0">Pemilik</dt>
-                <dd class="font-mono text-xs">owner.razor@barbergo.test</dd>
-            </div>
-            <div class="flex gap-2">
-                <dt class="w-20 shrink-0">Pelanggan</dt>
-                <dd class="font-mono text-xs">ahmad01@mail.test</dd>
-            </div>
-            <div class="flex gap-2">
-                <dt class="w-20 shrink-0">Sandi</dt>
-                <dd class="font-mono text-xs">password</dd>
-            </div>
-        </dl>
-    </div>
-    @endunless
 @endsection

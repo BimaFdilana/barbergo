@@ -328,4 +328,10 @@ class TampilanTest extends TestCase
             $this->post('/keluar');
         }
     }
+
+    public function test_halaman_masuk_tidak_membocorkan_akun_demo(): void
+    {
+        $this->get(route('masuk'))->assertOk()
+            ->assertDontSee('Akun demo')->assertDontSee('barbergo.test')->assertDontSee('mail.test');
+    }
 }
