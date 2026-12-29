@@ -8,6 +8,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(BarberGoSeeder::class);
+        // BarberGoSeeder mengosongkan tabel, jadi harus berjalan lebih dulu
+        $this->call([BarberGoSeeder::class, SuperAdminSeeder::class]);
     }
 }

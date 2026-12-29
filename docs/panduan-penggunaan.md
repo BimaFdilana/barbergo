@@ -277,6 +277,7 @@ Kata sandi seluruh akun demo: **`password`**
 | Peran | Email | Untuk mendemokan |
 |---|---|---|
 | **Super Admin** | `admin@barbergo.test` | Verifikasi mitra, statistik platform, peta sebaran, rincian perhitungan Haversine |
+| Super Admin — akun developer | `developer@barbergo.test` | Sama dengan super admin |
 | **Mitra — gerai teramai** | `owner.razor@barbergo.test` | Dashboard penuh data, validasi tiket, keuangan |
 | Mitra — gerai lain | `owner.disini@barbergo.test` | Isolasi data antar gerai |
 | **Mitra — menunggu verifikasi** | `owner.guntingemas@barbergo.test` | Tampilan panel saat gerai belum disetujui |

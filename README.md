@@ -45,7 +45,7 @@ Ekspor laporan memakai `barryvdh/laravel-dompdf` (PDF) dan
 `phpoffice/phpspreadsheet` (Excel); keduanya ikut terpasang lewat Composer.
 
 ```bash
-composer install && npm install
+composer install && npm ci
 ```
 
 ```bash
@@ -56,6 +56,13 @@ Buat database bernama `barber`, lalu:
 
 ```bash
 php artisan migrate --seed
+```
+
+`--seed` mengosongkan tabel lalu mengisinya dengan data contoh, jadi hanya untuk
+pemasangan pertama. Untuk menambah akun super admin saja, tanpa menyentuh data lain:
+
+```bash
+php artisan db:seed --class=SuperAdminSeeder
 ```
 
 Foto layanan dan kapster yang diunggah mitra disimpan di `storage/app/public`,
@@ -72,6 +79,19 @@ npm run build && php artisan serve
 Buka http://localhost:8000 — login demo `owner.razor@barbergo.test` / `password`.
 Seluruh akun demo dan urutan demo untuk sidang ada di
 [docs/panduan-penggunaan.md](docs/panduan-penggunaan.md#4-akun-demo).
+
+### Memperbarui dari GitHub
+
+Jalankan satu per satu di folder proyek:
+
+```bash
+git pull
+composer install
+npm ci
+npm run build
+php artisan migrate
+php artisan optimize:clear
+```
 
 Untuk memasang ke hosting sungguhan, ikuti [docs/deploy.md](docs/deploy.md) —
 `APP_DEBUG=false` dan HTTPS **wajib**, karena peramban tidak memberikan

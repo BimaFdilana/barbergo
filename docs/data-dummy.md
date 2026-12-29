@@ -24,7 +24,7 @@ Regenerate: `python3 tools/gen_dummy.py`
 | `operating_hours` | 49 (7 hari × 7 gerai) |
 | `services` | 32 |
 | `barbers` (kapster) | 11 |
-| `users` | 48 — 1 superadmin, 7 owner, 40 pelanggan |
+| `users` | 49 — 2 superadmin, 7 owner, 40 pelanggan |
 | `bookings` | 8.567 |
 | `transactions` | 7.153 |
 | `reviews` | 120 |
@@ -63,6 +63,7 @@ Password semua akun: `password`
 | Peran | Email | Akses |
 |---|---|---|
 | Super Admin | `admin@barbergo.test` | Seluruh platform, termasuk rincian perhitungan Haversine |
+| Super Admin (akun developer) | `developer@barbergo.test` | Sama dengan super admin |
 | Owner — Razor (gerai terramai) | `owner.razor@barbergo.test` | Dashboard mitra |
 | Owner — Disini Barber | `owner.disini@barbergo.test` | Dashboard mitra |
 | Owner — XBarbershop | `owner.x@barbergo.test` | Dashboard mitra |

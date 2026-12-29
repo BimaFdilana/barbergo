@@ -31,18 +31,14 @@ class BarberGoSeeder extends Seeder
             );
         }
 
-        // sandi bawaannya umum diketahui, jadi tidak boleh terpasang di internet
-        $sandi = config('app.sandi_demo');
-
-        if (app()->isProduction() && (blank($sandi) || $sandi === 'password')) {
-            throw new RuntimeException('Isi SANDI_DEMO di .env dengan sandi yang kuat sebelum mengisi data demo.');
-        }
+        // diperiksa sebelum tabelnya dikosongkan
+        $sandi = SuperAdminSeeder::sandiDemo();
 
         $data = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
         $now  = now();
 
         // bcrypt mahal — hitung sekali, pakai untuk semua akun demo
-        $password = Hash::make($sandi ?: 'password');
+        $password = Hash::make($sandi);
 
         $minggu = $this->geserTanggal($data, $now);
 
